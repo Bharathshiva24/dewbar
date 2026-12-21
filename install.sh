@@ -6,7 +6,8 @@
 
 set -euo pipefail
 
-RAW="https://raw.githubusercontent.com/Bharathshiva24/dewbar/main"
+BRANCH="${DEWBAR_BRANCH:-main}"      # set DEWBAR_BRANCH to try a version before it is released
+RAW="https://raw.githubusercontent.com/Bharathshiva24/dewbar/$BRANCH"
 APP="$HOME/Applications/Dewbar.app"
 
 if [ "$(uname)" != "Darwin" ]; then echo "Dewbar only runs on macOS."; exit 1; fi
@@ -70,14 +71,16 @@ cat > "$NEW/Contents/Info.plist" <<'PLIST'
   <key>CFBundleIconFile</key><string>Dewbar</string>
   <key>CFBundleExecutable</key><string>Dewbar</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.2</string>
-  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleShortVersionString</key><string>1.3</string>
+  <key>CFBundleVersion</key><string>4</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSAppleEventsUsageDescription</key><string>Dewbar shows the song or video you are playing. In a browser it only looks for tabs on music and video sites.</string>
-  <key>NSLocationUsageDescription</key><string>macOS needs this to show the name of your Wi-Fi network. Dewbar never reads or stores where you are.</string>
-  <key>NSLocationWhenInUseUsageDescription</key><string>macOS needs this to show the name of your Wi-Fi network. Dewbar never reads or stores where you are.</string>
+  <key>NSCalendarsUsageDescription</key><string>Dewbar shows your next event when you hover the clock. It stays on your Mac.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Dewbar shows your next event when you hover the clock. It stays on your Mac.</string>
+  <key>NSLocationUsageDescription</key><string>Dewbar shows the name of your Wi-Fi network and the local weather. Only your rough area is sent, to the weather service Open-Meteo.</string>
+  <key>NSLocationWhenInUseUsageDescription</key><string>Dewbar shows the name of your Wi-Fi network and the local weather. Only your rough area is sent, to the weather service Open-Meteo.</string>
 </dict>
 </plist>
 PLIST
@@ -95,8 +98,9 @@ sleep 2
 
 if pgrep -x Dewbar >/dev/null; then
   echo "  Done. Dewbar is running."
-  echo "  Allow Dewbar under Accessibility and it uses your Mac's own Wi-Fi and battery icons."
-  echo "  Without that it adds its own. Click the music note to quit or to open at login."
+  echo "  Its window is open. Allow Dewbar under Accessibility, then hover the Wi-Fi,"
+  echo "  battery, play or clock icon in your menu bar. If Dewbar is already in that list,"
+  echo "  switch it off and on again."
   echo ""
 else
   echo "  Dewbar was built but did not stay open. To see why, run:"

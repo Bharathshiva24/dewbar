@@ -14,21 +14,29 @@ It builds the app on your Mac from `main.swift`, puts it in `~/Applications` and
 
 ## What it shows
 
+It works from the icons macOS already has:
+
 - **Wi-Fi:** network name, live download and upload speed, signal strength
 - **Battery:** time left, and the app using the most CPU
-- **Music:** what's playing in Spotify, Apple Music, or a music or video tab in Chrome, Safari, Edge or Brave, with controls
+- **Now Playing:** what's playing in Spotify, Apple Music, or a music or video tab in Chrome, Safari, Edge or Brave, with controls
+- **Date and time:** local weather, this week, and your next event
+
+Open Dewbar like any other app to change its colours, width, speed and strips, to open it at login, or to quit.
+
+If the Now Playing icon is missing, set it to always show in System Settings, under Control Center.
 
 ## Permissions
 
-| Permission | Why | Without it |
-|---|---|---|
-| Accessibility | Finds Apple's Wi-Fi and battery icons, presses the media keys for browsers | Dewbar adds its own two icons |
-| Location | macOS only shares the Wi-Fi name with apps that have it | Speed and signal still work |
-| Automation | Reads and controls your music app; finds music and video tabs in your browser | No music strip |
+| Permission | Why |
+|---|---|
+| Accessibility | Finds Apple's icons, presses the media keys for browsers. Needed, unless you let Dewbar add its own icons |
+| Location | Wi-Fi name and local weather |
+| Calendars | Your next event. Never leaves your Mac |
+| Automation | Reads and controls your music app; finds music and video tabs in your browser |
 
-No account and no tracking. The only thing it downloads is the cover of the Spotify song or YouTube video you're playing. Notes for troubleshooting are in `~/Library/Logs/Dewbar.log`.
+No account and no tracking. Dewbar goes online only for the weather (your position rounded to about 10 km goes to [Open-Meteo](https://open-meteo.com/)) and for the cover of the Spotify song or YouTube video you're playing. Notes for troubleshooting are in `~/Library/Logs/Dewbar.log`.
 
-After an update, macOS may ask for these permissions again.
+After an update, switch Dewbar off and on again under Accessibility if hovering stops working.
 
 ## Remove
 

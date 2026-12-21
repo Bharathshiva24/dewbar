@@ -2,20 +2,62 @@
 // One file, no dependencies. Built on your Mac by install.sh. MIT licensed.
 
 import AppKit
+import Combine
 import CoreLocation
 import CoreWLAN
+import EventKit
 import IOKit.ps
 import ServiceManagement
+import SwiftUI
 
 let repoURL = "https://github.com/Bharathshiva24/dewbar"
+
+// MARK: - Settings
+
+/// Everything the Dewbar window can change. Kept in the app's own preferences.
+enum Prefs {
+    static let store = UserDefaults.standard
+
+    static func isOn(_ mode: Mode) -> Bool { store.object(forKey: mode.key + ".on") as? Bool ?? true }
+    static var halfWidth: CGFloat { CGFloat(store.object(forKey: "width") as? Double ?? 112) }
+    static var textSpeed: CGFloat { CGFloat(store.object(forKey: "speed") as? Double ?? 30) }
+    static var delay: Double { store.object(forKey: "delay") as? Double ?? 0 }
+    static var weather: Bool { store.object(forKey: "weather") as? Bool ?? true }
+    static var ownIcons: Bool { store.object(forKey: "ownIcons") as? Bool ?? false }
+
+    static func glow(_ mode: Mode) -> [[CGFloat]] {
+        let standard = mode.standardGlow
+        return [parse(store.string(forKey: mode.key + ".left")) ?? standard[0],
+                parse(store.string(forKey: mode.key + ".right")) ?? standard[1]]
+    }
+
+    static func parse(_ hex: String?) -> [CGFloat]? {
+        guard let hex = hex, hex.count == 6, let n = Int(hex, radix: 16) else { return nil }
+        return [CGFloat((n >> 16) & 255), CGFloat((n >> 8) & 255), CGFloat(n & 255)]
+    }
+
+    static func hex(_ c: [CGFloat]) -> String {
+        c.map { String(format: "%02x", Int(max(0, min(255, $0.rounded())))) }.joined()
+    }
+
+    static func resetColors() {
+        for mode in Mode.allCases {
+            store.removeObject(forKey: mode.key + ".left")
+            store.removeObject(forKey: mode.key + ".right")
+        }
+    }
+}
 
 // MARK: - Look
 
 enum Look {
-    static let depth: CGFloat = 38          // how far the strip hangs below the menu bar
-    static let halfFlat: CGFloat = 112      // half the flat bottom edge
+    static let deepest: CGFloat = 104
+    static var halfFlat: CGFloat { Prefs.halfWidth }        // half the flat bottom edge
     static let shoulder: CGFloat = 72       // width of each S-curve
-    static let halfText: CGFloat = 106      // half the visible text area
+    static var halfText: CGFloat { Prefs.halfWidth - 6 }    // half the visible text area
+
+    /// How far the strip hangs below the menu bar.
+    static func depth(_ mode: Mode) -> CGFloat { mode == .clock ? deepest : 38 }
     static let base = rgb(11, 11, 12)
     static let green = rgb(76, 217, 114)
 
@@ -25,14 +67,26 @@ enum Look {
 }
 
 enum Mode: Int, CaseIterable {
-    case wifi, battery, music
+    case wifi, battery, music, clock
+
+    var key: String {
+        switch self {
+        case .wifi: return "wifi"
+        case .battery: return "battery"
+        case .music: return "music"
+        case .clock: return "clock"
+        }
+    }
 
     /// Left and right glow, as red/green/blue 0-255.
-    var glow: [[CGFloat]] {
+    var glow: [[CGFloat]] { Prefs.glow(self) }
+
+    var standardGlow: [[CGFloat]] {
         switch self {
         case .wifi: return [[36, 96, 230], [20, 150, 165]]
         case .battery: return [[214, 92, 20], [190, 130, 28]]
         case .music: return [[98, 54, 214], [30, 130, 58]]
+        case .clock: return [[226, 104, 82], [54, 104, 214]]
         }
     }
 }
@@ -115,6 +169,10 @@ final class StripView: NSView {
     var lines: [Mode: [Piece]] = [:]
     var music: MusicState = .checking
     var artwork: NSImage?
+    var weather: Weather?
+    var weatherNote = "Checking the weather\u{2026}"
+    var nextEvent: NextEvent?
+    var eventNote = "Checking your calendar\u{2026}"
     var pointerInside = false
     var onCommand: ((MusicCommand) -> Void)?
 
@@ -166,7 +224,7 @@ final class StripView: NSView {
         if wanted.mode == .music { wanted.index = musicPage() }
 
         let switching = page.mode != wanted.mode
-        depth.target = !isOpen ? 0 : (switching ? Look.depth * 0.5 : Look.depth)
+        depth.target = !isOpen ? 0 : (switching ? min(Look.depth(page.mode), Look.depth(wanted.mode)) * 0.5 : Look.depth(wanted.mode))
         if calm {
             depth.jump(to: depth.target)
             center.jump(to: center.target)
@@ -261,7 +319,7 @@ final class StripView: NSView {
                from: CGPoint(x: body.minX, y: 0), to: CGPoint(x: body.maxX, y: 0))
         ctx.restoreGState()
 
-        let ready = min(1, max(0, (d / Look.depth - 0.55) / 0.4))
+        let ready = min(1, max(0, (d / Look.depth(page.mode) - 0.55) / 0.4))
         let shown = fade * ready
         guard shown > 0.01 else { return }
         ctx.saveGState()
@@ -276,6 +334,10 @@ final class StripView: NSView {
 
     private func drawPage(_ ctx: CGContext, middle: CGPoint) {
         let textArea = NSRect(x: middle.x - Look.halfText, y: middle.y - 12, width: Look.halfText * 2, height: 24)
+        if page.mode == .clock {
+            drawDay(ctx, x: middle.x)
+            return
+        }
         guard page.mode == .music else {
             marquee(ctx, lines[page.mode] ?? [.soft("Checking\u{2026}")], in: textArea)
             return
@@ -309,6 +371,74 @@ final class StripView: NSView {
                 drawControls(ctx, track, middle: middle)
             }
         }
+    }
+
+    /// Weather, this week, and the next event.
+    private func drawDay(_ ctx: CGContext, x: CGFloat) {
+        let left = x - Look.halfText, width = Look.halfText * 2, top = barHeight
+
+        let first = NSRect(x: left, y: top + 8, width: width, height: 24)
+        if let weather = weather {
+            let range = text("\(weather.high)\u{00B0} / \(weather.low)\u{00B0}", strong: false)
+            let rangeWidth = ceil(range.size().width)
+            range.draw(at: NSPoint(x: first.maxX - rangeWidth, y: first.midY - range.size().height / 2))
+            if let icon = symbol(weather.symbol) {
+                let scale = min(20 / icon.size.width, 17 / icon.size.height)
+                let size = NSSize(width: icon.size.width * scale, height: icon.size.height * scale)
+                icon.draw(in: NSRect(x: left + 10 - size.width / 2, y: first.midY - size.height / 2, width: size.width, height: size.height),
+                          from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            }
+            let now = text("\(weather.now)\u{00B0}", strong: true)
+            now.draw(at: NSPoint(x: left + 27, y: first.midY - now.size().height / 2))
+            let start = left + 27 + ceil(now.size().width) + 6
+            let label = text(weather.summary, strong: false)
+            let room = NSRect(x: start, y: first.minY, width: first.maxX - rangeWidth - 8 - start, height: 24)
+            ctx.saveGState()
+            ctx.clip(to: room)
+            label.draw(at: NSPoint(x: start, y: first.midY - label.size().height / 2))
+            ctx.restoreGState()
+        } else {
+            marquee(ctx, [.soft(weatherNote)], in: first)
+        }
+
+        let calendar = Calendar.current
+        let today = Date()
+        if let week = calendar.dateInterval(of: .weekOfYear, for: today) {
+            let letters = calendar.veryShortWeekdaySymbols
+            for index in 0..<7 {
+                guard let day = calendar.date(byAdding: .day, value: index, to: week.start) else { continue }
+                let middle = left + (CGFloat(index) + 0.5) * width / 7
+                let isToday = calendar.isDate(day, inSameDayAs: today)
+                let letter = letters[(calendar.component(.weekday, from: day) - 1) % letters.count]
+                centered(letter, at: CGPoint(x: middle, y: top + 42), size: 9, weight: .medium, color: NSColor(white: 1, alpha: 0.55))
+                if isToday {
+                    ctx.setFillColor(Look.rgb(255, 255, 255))
+                    ctx.fillEllipse(in: CGRect(x: middle - 9.5, y: top + 48.5, width: 19, height: 19))
+                }
+                centered("\(calendar.component(.day, from: day))", at: CGPoint(x: middle, y: top + 58), size: 12,
+                         weight: isToday ? .semibold : .regular, color: isToday ? .black : .white)
+            }
+        }
+
+        let last = NSRect(x: left, y: top + 74, width: width, height: 24)
+        if let event = nextEvent {
+            marquee(ctx, [.strong(event.title), .soft(event.when)], in: last)
+        } else {
+            marquee(ctx, [.soft(eventNote)], in: last)
+        }
+    }
+
+    private func centered(_ string: String, at point: CGPoint, size: CGFloat, weight: NSFont.Weight, color: NSColor) {
+        let label = NSAttributedString(string: string, attributes: [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight), .foregroundColor: color,
+        ])
+        let box = label.size()
+        label.draw(at: NSPoint(x: point.x - box.width / 2, y: point.y - box.height / 2))
+    }
+
+    private func symbol(_ name: String) -> NSImage? {
+        NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [.white]))
     }
 
     private func buttonCenters(_ x: CGFloat) -> [(MusicCommand, CGFloat)] {
@@ -379,7 +509,7 @@ final class StripView: NSView {
         var starts = [area.minX + (area.width - width) / 2]
         var travelled: CGFloat = 0
         if scrolls {
-            travelled = (max(0, pageAge - 1.8) * 30).truncatingRemainder(dividingBy: width + loopGap)
+            travelled = (max(0, pageAge - 1.8) * Prefs.textSpeed).truncatingRemainder(dividingBy: width + loopGap)
             starts = [area.minX - travelled, area.minX - travelled + width + loopGap]
         }
 
@@ -746,9 +876,178 @@ enum Player {
     }
 }
 
+// MARK: - Weather and calendar
+
+struct Weather {
+    var now: Int
+    var high: Int
+    var low: Int
+    var summary: String
+    var symbol: String
+}
+
+/// Weather from open-meteo.com. Sends the position rounded to about 10 km, and nothing else.
+final class WeatherReader: NSObject, CLLocationManagerDelegate {
+    var onChange: ((Weather?, String) -> Void)?
+    private let location = CLLocationManager()
+    private var readAt = Date.distantPast
+    private var waiting = false
+
+    private struct Reply: Decodable {
+        struct Current: Decodable {
+            var temperature_2m: Double
+            var weather_code: Int
+            var is_day: Int
+        }
+        struct Daily: Decodable {
+            var temperature_2m_max: [Double]
+            var temperature_2m_min: [Double]
+        }
+        var current: Current
+        var daily: Daily
+    }
+
+    override init() {
+        super.init()
+        location.delegate = self
+        location.desiredAccuracy = kCLLocationAccuracyThreeKilometers
+    }
+
+    /// Call as often as you like; it looks again every 15 minutes, or every minute after a problem.
+    func refresh() {
+        guard !waiting, Date().timeIntervalSince(readAt) > 0 else { return }
+        switch location.authorizationStatus {
+        case .notDetermined:
+            location.requestWhenInUseAuthorization()
+            onChange?(nil, "Allow location to see the weather")
+        case .denied, .restricted:
+            onChange?(nil, "Allow location to see the weather")
+        default:
+            waiting = true
+            location.requestLocation()
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard waiting, let place = locations.last?.coordinate else { return }
+        fetch(latitude: place.latitude, longitude: place.longitude)
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        finish(nil, "Couldn\u{2019}t find your location")
+    }
+
+    private func fetch(latitude: Double, longitude: Double) {
+        var parts = URLComponents()
+        parts.scheme = "https"
+        parts.host = "api.open-meteo.com"
+        parts.path = "/v1/forecast"
+        let fahrenheit = Locale.current.measurementSystem == .us
+        parts.queryItems = [
+            URLQueryItem(name: "latitude", value: String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), latitude)),
+            URLQueryItem(name: "longitude", value: String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), longitude)),
+            URLQueryItem(name: "current", value: "temperature_2m,weather_code,is_day"),
+            URLQueryItem(name: "daily", value: "temperature_2m_max,temperature_2m_min"),
+            URLQueryItem(name: "timezone", value: "auto"),
+            URLQueryItem(name: "forecast_days", value: "1"),
+            URLQueryItem(name: "temperature_unit", value: fahrenheit ? "fahrenheit" : "celsius"),
+        ]
+        guard let url = parts.url else {
+            finish(nil, "Weather isn\u{2019}t available")
+            return
+        }
+        URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
+            let reply = data.flatMap { try? JSONDecoder().decode(Reply.self, from: $0) }
+            DispatchQueue.main.async {
+                guard let reply = reply, let high = reply.daily.temperature_2m_max.first,
+                      let low = reply.daily.temperature_2m_min.first else {
+                    self?.finish(nil, "Weather isn\u{2019}t available")
+                    return
+                }
+                let look = WeatherReader.describe(reply.current.weather_code, day: reply.current.is_day == 1)
+                self?.finish(Weather(now: Int(reply.current.temperature_2m.rounded()), high: Int(high.rounded()),
+                                     low: Int(low.rounded()), summary: look.0, symbol: look.1), "")
+            }
+        }.resume()
+    }
+
+    private func finish(_ weather: Weather?, _ note: String) {
+        waiting = false
+        readAt = Date().addingTimeInterval(weather == nil ? 60 : 900)
+        onChange?(weather, note)
+    }
+
+    private static func describe(_ code: Int, day: Bool) -> (String, String) {
+        switch code {
+        case 0: return ("Clear", day ? "sun.max.fill" : "moon.stars.fill")
+        case 1, 2: return ("Partly cloudy", day ? "cloud.sun.fill" : "cloud.moon.fill")
+        case 3: return ("Cloudy", "cloud.fill")
+        case 45, 48: return ("Fog", "cloud.fog.fill")
+        case 51...57: return ("Drizzle", "cloud.drizzle.fill")
+        case 61...67: return ("Rain", "cloud.rain.fill")
+        case 71...77, 85, 86: return ("Snow", "cloud.snow.fill")
+        case 80...82: return ("Showers", "cloud.heavyrain.fill")
+        case 95...99: return ("Thunderstorm", "cloud.bolt.rain.fill")
+        default: return ("", "cloud.fill")
+        }
+    }
+}
+
+struct NextEvent {
+    var title: String
+    var when: String
+}
+
+/// The next event today or tomorrow. Read on this Mac and sent nowhere.
+final class CalendarReader {
+    private let events = EKEventStore()
+    private var asked = false
+
+    // 3 is full access, 0 is not asked yet. The names differ between macOS versions.
+    static var access: Int { EKEventStore.authorizationStatus(for: .event).rawValue }
+
+    func ask() {
+        guard !asked else { return }
+        asked = true
+        #if compiler(>=5.9)
+        if #available(macOS 14.0, *) {
+            events.requestFullAccessToEvents { _, _ in }
+            return
+        }
+        #endif
+        events.requestAccess(to: .event) { _, _ in }
+    }
+
+    func next() -> (event: NextEvent?, note: String) {
+        if CalendarReader.access == 0 {
+            ask()
+            return (nil, "Allow calendars to see your next event")
+        }
+        guard CalendarReader.access == 3 else { return (nil, "Allow calendars to see your next event") }
+        let now = Date(), calendar = Calendar.current
+        guard let end = calendar.date(byAdding: .day, value: 2, to: calendar.startOfDay(for: now)) else { return (nil, "") }
+        let found = events.events(matching: events.predicateForEvents(withStart: now, end: end, calendars: nil))
+            .filter { !$0.isAllDay && $0.endDate > now }
+            .sorted { $0.startDate < $1.startDate }
+        guard let event = found.first, let start = event.startDate else { return (nil, "Nothing planned today or tomorrow") }
+
+        let minutes = Int((start.timeIntervalSince(now) / 60).rounded(.up))
+        let when: String
+        if minutes <= 0 {
+            when = "now"
+        } else if minutes < 60 {
+            when = "in \(minutes) min"
+        } else {
+            let clock = DateFormatter.localizedString(from: start, dateStyle: .none, timeStyle: .short)
+            when = calendar.isDateInTomorrow(start) ? "tomorrow \(clock)" : clock
+        }
+        return (NextEvent(title: event.title ?? "Event", when: when), "")
+    }
+}
+
 // MARK: - Apple's own icons
 
-/// Finds where macOS draws its Wi-Fi and battery icons, so Dewbar does not need copies of them.
+/// Finds where macOS draws its Wi-Fi, battery, Now Playing and clock icons, so Dewbar does not need copies of them.
 /// Reads only the names and positions of menu bar icons. Needs the Accessibility permission.
 final class AppleIcons {
     private(set) var frames: [Mode: NSRect] = [:]
@@ -788,7 +1087,8 @@ final class AppleIcons {
             let label = (attribute(icon, "AXDescription") as? String ?? "").lowercased()
             if !logged, id.hasPrefix("com.apple") { Log.add("Apple icon \(id) at \(frame)") }
             if ours.contains(where: { $0.intersects(frame) }) { continue }
-            for (mode, words) in [(Mode.wifi, ["wifi", "wi-fi", "wi\u{2011}fi"]), (Mode.battery, ["battery"])] {
+            for (mode, words) in [(Mode.wifi, ["wifi", "wi-fi", "wi\u{2011}fi"]), (Mode.battery, ["battery"]),
+                                   (Mode.music, ["now-playing", "nowplaying", "now playing"]), (Mode.clock, ["clock"])] {
                 if id.hasPrefix("com.apple"), words.contains(where: { id.contains($0) }) {
                     exact[mode] = frame
                 } else if words.contains(where: { label.contains($0) }) {
@@ -818,7 +1118,7 @@ final class AppleIcons {
 
 // MARK: - App
 
-final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
     private let view = StripView(frame: .zero)
     private let panel = StripPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                                    backing: .buffered, defer: false)
@@ -836,6 +1136,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private let wifi = WiFiReader()
     private let location = CLLocationManager()
+    private let weather = WeatherReader()
+    private let calendar = CalendarReader()
+    private var eventsReadAt = Date.distantPast
+    private var hoverSince: Date?
+    private var settingsWindow: NSWindow?
     private let work = DispatchQueue(label: "dewbar.read")
     private var readingMusic = false
     private var readingApps = false
@@ -843,11 +1148,18 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var trustClickUntil = Date.distantPast
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        Log.add("Dewbar 1.2 on macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
+        Log.add("Dewbar 1.3 on macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
         apple.refresh(ignoring: [])
         syncIcons()
-        addIcon(.music)         // macOS has no icon to borrow for this one
-        if !apple.allowed { apple.askPermission() }
+
+        weather.onChange = { [weak self] weather, note in
+            self?.view.weather = weather
+            self?.view.weatherNote = note
+        }
+        // Opened by a person, not by macOS at login: show the window.
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let atLogin = event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
+        if !atLogin { openSettings() }
 
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -873,9 +1185,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         perform(#selector(sayHello), with: nil, afterDelay: 1)
     }
 
-    /// Opening Dewbar again from Finder or Spotlight shows the strip.
+    /// Opening Dewbar again from Finder, Launchpad or Spotlight shows its window.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        sayHello()
+        openSettings()
         return false
     }
 
@@ -886,13 +1198,16 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         startTicking()
     }
 
-    /// Uses Apple's icon where there is one, and adds our own only where there is not.
+    /// Works from Apple's icons. Adds its own only if that is switched on in the window,
+    /// and then only where Apple's icon is missing.
     private func syncIcons() {
-        for mode in [Mode.wifi, Mode.battery] {
-            if apple.frames[mode] != nil || (mode == .battery && Battery.read() == nil) {
-                if let item = items.removeValue(forKey: mode) { NSStatusBar.system.removeStatusItem(item) }
-            } else {
+        for mode in [Mode.wifi, Mode.battery, Mode.music] {
+            let wanted = Prefs.ownIcons && Prefs.isOn(mode) && apple.frames[mode] == nil
+                && (mode != .battery || Battery.read() != nil)
+            if wanted {
                 addIcon(mode)
+            } else if let item = items.removeValue(forKey: mode) {
+                NSStatusBar.system.removeStatusItem(item)
             }
         }
     }
@@ -905,8 +1220,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         items[mode] = item
         switch mode {
         case .wifi: setIcon(.wifi, "wifi", "Wi-Fi")
-        case .music: setIcon(.music, "music.note", "Music")
+        case .music: setIcon(.music, "play.circle", "Music")
         case .battery: setIcon(.battery, Battery.read()?.symbol ?? "battery.100", "Battery")
+        case .clock: break
         }
     }
 
@@ -936,7 +1252,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func hoveredMode() -> Mode? {
         let p = NSEvent.mouseLocation
         let mode = Mode.allCases.first { mode in
-            guard let f = iconFrame(mode) else { return false }
+            guard Prefs.isOn(mode), let f = iconFrame(mode) else { return false }
             // The pointer can sit exactly on the top edge of the screen.
             return p.x >= f.minX && p.x <= f.maxX && p.y >= f.minY && p.y <= f.maxY + 1
         }
@@ -948,7 +1264,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func wakeIfHovering() {
         refreshAppleIcons()
-        if ticker == nil, !menuIsOpen, hoveredMode() != nil { startTicking() }
+        guard ticker == nil, !menuIsOpen, hoveredMode() != nil else {
+            hoverSince = nil
+            return
+        }
+        let since = hoverSince ?? Date()
+        hoverSince = since
+        if Date().timeIntervalSince(since) >= Prefs.delay { startTicking() }
     }
 
     /// Icons move when others come and go. Look again when the pointer is near the menu bar,
@@ -986,7 +1308,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             Log.add("first hover: \(String(describing: mode))")
         }
         if mode == nil, !menuIsOpen, let until = introUntil {
-            if now < until { mode = .wifi } else { introUntil = nil }
+            if now < until { mode = Prefs.isOn(.wifi) ? .wifi : nil } else { introUntil = nil }
         }
 
         let p = NSEvent.mouseLocation
@@ -1025,10 +1347,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let measured = screen.frame.maxY - screen.visibleFrame.maxY
         view.barHeight = measured >= 20 && measured <= 60 ? measured : max(24, icon.height)
-        if let look = (items[mode] ?? items[.music])?.button?.effectiveAppearance {
-            view.darkBar = look.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        }
-        let height = view.barHeight + Look.depth + 20
+        let look = items.values.first?.button?.effectiveAppearance ?? NSApplication.shared.effectiveAppearance
+        view.darkBar = look.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        let height = view.barHeight + Look.deepest + 20
         let frame = NSRect(x: screen.frame.minX, y: screen.frame.maxY - height, width: screen.frame.width, height: height)
         if panel.frame != frame { panel.setFrame(frame, display: false) }
 
@@ -1052,6 +1373,23 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             view.lines[.wifi] = wifi.pieces()
         case .battery: readBattery()
         case .music: readMusic()
+        case .clock: readDay()
+        }
+    }
+
+    private func readDay() {
+        if Prefs.weather {
+            weather.refresh()
+        } else {
+            view.weather = nil
+            view.weatherNote = "Weather is off"
+        }
+        // Until access is given, look every time, so the answer shows at once.
+        if CalendarReader.access != 3 || Date().timeIntervalSince(eventsReadAt) > 20 {
+            eventsReadAt = Date()
+            let found = calendar.next()
+            view.nextEvent = found.event
+            view.eventNote = found.note
         }
     }
 
@@ -1159,7 +1497,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         let login = NSMenuItem(title: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "")
         login.tag = 1
-        let borrow = NSMenuItem(title: "Use Apple\u{2019}s Icons\u{2026}", action: #selector(openAccessibility), keyEquivalent: "")
+        let borrow = NSMenuItem(title: "Customize Dewbar\u{2026}", action: #selector(openSettings), keyEquivalent: "")
         borrow.tag = 2
         let rows = [
             login,
@@ -1179,10 +1517,38 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menuIsOpen = true
         introUntil = nil
         menu.item(withTag: 1)?.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        menu.item(withTag: 2)?.isHidden = apple.allowed
     }
 
     func menuDidClose(_ menu: NSMenu) { menuIsOpen = false }
+
+    // MARK: Window
+
+    @objc private func openSettings() {
+        if settingsWindow == nil {
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 720),
+                                  styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
+            window.title = "Dewbar"
+            window.isReleasedWhenClosed = false
+            window.delegate = self
+            window.contentView = NSHostingView(rootView: SettingsView(
+                askAccessibility: { [weak self] in
+                    self?.apple.askPermission()
+                    self?.openAccessibility()
+                },
+                iconsChanged: { [weak self] in self?.syncIcons() }))
+            window.center()
+            settingsWindow = window
+        }
+        NSApplication.shared.setActivationPolicy(.regular)      // a Dock icon while the window is open
+        settingsWindow?.makeKeyAndOrderFront(nil)
+        NSApplication.shared.activate(ignoringOtherApps: true)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        settingsWindow?.contentView = nil       // stops the live preview
+        settingsWindow = nil
+        NSApplication.shared.setActivationPolicy(.accessory)
+    }
 
     @objc private func toggleLogin() {
         do {
@@ -1207,6 +1573,235 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func quit() { NSApplication.shared.terminate(nil) }
+}
+
+// MARK: - The window
+
+/// A live strip for the top of the window.
+final class PreviewHost: NSView {
+    private let strip = StripView(frame: .zero)
+    private var timer: Timer?
+    var mode = Mode.wifi
+
+    override var isFlipped: Bool { true }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        strip.barHeight = 30
+        strip.lines = [
+            .wifi: [.strong("Home 5G"), .soft("340 Mbps down"), .soft("\u{00B7}"), .soft("48 Mbps up")],
+            .battery: [.strong("3 h 10 min left"), .soft("Nothing heavy running")],
+        ]
+        strip.music = .track(Track(player: "", playing: false, title: "Slow Sunday", artist: "Ama Wells",
+                                   duration: 200, position: 59, artwork: "", readAt: Date()))
+        strip.artwork = NSImage(systemSymbolName: "music.note", accessibilityDescription: nil)?
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [.white]))
+        strip.weather = Weather(now: 27, high: 31, low: 22, summary: "Partly cloudy", symbol: "cloud.sun.fill")
+        strip.nextEvent = NextEvent(title: "Design review", when: "in 25 min")
+        addSubview(strip)
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override func layout() {
+        super.layout()
+        strip.frame = bounds
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        timer?.invalidate()
+        timer = nil
+        guard window != nil else { return }
+        let next = Timer(timeInterval: 1.0 / 60, target: self, selector: #selector(frameStep), userInfo: nil, repeats: true)
+        RunLoop.main.add(next, forMode: .common)
+        timer = next
+    }
+
+    @objc private func frameStep() {
+        strip.show(mode, at: bounds.midX)
+        strip.step(1.0 / 60, calm: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+    }
+}
+
+struct StripPreview: NSViewRepresentable {
+    var mode: Mode
+    func makeNSView(context: Context) -> PreviewHost { PreviewHost(frame: .zero) }
+    func updateNSView(_ view: PreviewHost, context: Context) { view.mode = mode }
+}
+
+struct StripRow: View {
+    let mode: Mode
+    let symbol: String
+    let title: String
+    let detail: String
+    let changed: () -> Void
+    @AppStorage private var isOn: Bool
+    @AppStorage private var left: String
+    @AppStorage private var right: String
+
+    init(_ mode: Mode, symbol: String, title: String, detail: String, changed: @escaping () -> Void) {
+        self.mode = mode
+        self.symbol = symbol
+        self.title = title
+        self.detail = detail
+        self.changed = changed
+        _isOn = AppStorage(wrappedValue: true, mode.key + ".on")
+        _left = AppStorage(wrappedValue: Prefs.hex(mode.standardGlow[0]), mode.key + ".left")
+        _right = AppStorage(wrappedValue: Prefs.hex(mode.standardGlow[1]), mode.key + ".right")
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 17))
+                .frame(width: 26)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(detail).font(.caption).foregroundColor(.secondary)
+            }
+            Spacer()
+            ColorPicker("Left colour", selection: color($left), supportsOpacity: false).labelsHidden()
+            ColorPicker("Right colour", selection: color($right), supportsOpacity: false).labelsHidden()
+            Toggle(title, isOn: Binding(get: { isOn }, set: { isOn = $0; changed() }))
+                .labelsHidden()
+                .toggleStyle(.switch)
+        }
+    }
+
+    private func color(_ hex: Binding<String>) -> Binding<Color> {
+        Binding(
+            get: {
+                let c = Prefs.parse(hex.wrappedValue) ?? [0, 0, 0]
+                return Color(red: Double(c[0]) / 255, green: Double(c[1]) / 255, blue: Double(c[2]) / 255)
+            },
+            set: { picked in
+                guard let c = NSColor(picked).usingColorSpace(.sRGB) else { return }
+                hex.wrappedValue = Prefs.hex([c.redComponent * 255, c.greenComponent * 255, c.blueComponent * 255])
+            })
+    }
+}
+
+struct SettingsView: View {
+    let askAccessibility: () -> Void
+    let iconsChanged: () -> Void
+
+    @State private var shown = Mode.wifi
+    @State private var allowed = AXIsProcessTrusted()
+    @State private var atLogin = SMAppService.mainApp.status == .enabled
+    @AppStorage("width") private var width = 112.0
+    @AppStorage("speed") private var speed = 30.0
+    @AppStorage("delay") private var delay = 0.0
+    @AppStorage("weather") private var weather = true
+    @AppStorage("ownIcons") private var ownIcons = false
+
+    private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    init(askAccessibility: @escaping () -> Void, iconsChanged: @escaping () -> Void) {
+        self.askAccessibility = askAccessibility
+        self.iconsChanged = iconsChanged
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            preview
+            Form {
+                if !allowed { permission }
+                strips
+                feel
+                general
+            }
+            .formStyle(.grouped)
+            footer
+        }
+        .frame(width: 520, height: 720)
+        .onReceive(clock) { _ in allowed = AXIsProcessTrusted() }
+    }
+
+    private var preview: some View {
+        VStack(spacing: 10) {
+            StripPreview(mode: shown).frame(height: 142)
+            Picker("Preview", selection: $shown) {
+                Text("Wi-Fi").tag(Mode.wifi)
+                Text("Battery").tag(Mode.battery)
+                Text("Music").tag(Mode.music)
+                Text("Clock").tag(Mode.clock)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, 20)
+            .padding(.bottom, 14)
+        }
+        .background(LinearGradient(colors: [Color(red: 0.62, green: 0.82, blue: 1), Color(red: 0.73, green: 0.66, blue: 1),
+                                            Color(red: 0.56, green: 0.94, blue: 0.86)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+
+    private var permission: some View {
+        Section {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Allow Dewbar under Accessibility").fontWeight(.semibold)
+                    Text("It needs this to find the icons in your menu bar. If Dewbar is already in the list, switch it off and on again.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+                Button("Open Settings", action: askAccessibility)
+            }
+        }
+    }
+
+    private var strips: some View {
+        Section("Strips") {
+            StripRow(.wifi, symbol: "wifi", title: "Wi-Fi", detail: "Name, speed and signal", changed: iconsChanged)
+            StripRow(.battery, symbol: "battery.75", title: "Battery", detail: "Time left and the busiest app", changed: iconsChanged)
+            StripRow(.music, symbol: "play.circle", title: "Music", detail: "Uses Apple\u{2019}s Now Playing icon", changed: iconsChanged)
+            StripRow(.clock, symbol: "calendar", title: "Date and time", detail: "Weather, week and next event", changed: iconsChanged)
+            HStack {
+                Spacer()
+                Button("Reset colours") { Prefs.resetColors() }
+            }
+        }
+    }
+
+    private var feel: some View {
+        Section("Feel") {
+            Slider(value: $width, in: 112...170) { Text("Width") }
+            Slider(value: $speed, in: 15...70) { Text("Text speed") }
+            Slider(value: $delay, in: 0...0.8) { Text("Wait before opening") }
+        }
+    }
+
+    private var general: some View {
+        Section("General") {
+            Toggle("Show the weather", isOn: $weather)
+            Toggle("Open at login", isOn: Binding(get: { atLogin }, set: { setLogin($0) }))
+            Toggle("Add Dewbar\u{2019}s own icons where Apple\u{2019}s are missing",
+                   isOn: Binding(get: { ownIcons }, set: { ownIcons = $0; iconsChanged() }))
+        }
+    }
+
+    private var footer: some View {
+        HStack(spacing: 16) {
+            if let url = URL(string: repoURL) { Link("GitHub", destination: url) }
+            if let url = URL(string: "https://open-meteo.com/") { Link("Weather by Open-Meteo", destination: url) }
+            Spacer()
+            Button("Quit Dewbar") { NSApplication.shared.terminate(nil) }
+        }
+        .font(.callout)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+    }
+
+    private func setLogin(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {
+            SMAppService.openSystemSettingsLoginItems()
+        }
+        atLogin = SMAppService.mainApp.status == .enabled
+    }
 }
 
 let app = NSApplication.shared
