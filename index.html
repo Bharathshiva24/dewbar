@@ -4,214 +4,190 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dewbar</title>
-<meta name="claude:search" content="Product website for Dewbar, a free macOS menu bar app. A MacBook on a wooden stool runs a live demo: hovering its Wi-Fi, battery, play icon or clock melts the menu bar into a small info strip, and the gradient behind changes colour. Has features, a comparison, install steps, a customize panel with the Terminal command, permissions, questions and the GitHub link.">
-<meta name="description" content="Dewbar turns your Mac's menu bar icons into live answers. Hover Wi-Fi, battery or music, read, move away. Free and open source.">
+<meta name="claude:search" content="Product website for Dewbar, a free macOS menu bar app, in a frosted glass style over a painted meadow that moves from morning to evening as you scroll. A glass Mac screen runs a live demo: hover Wi-Fi, battery, the play icon or the clock and the menu bar melts into an info strip. Has features, a comparison, a customize panel, install command, permissions and questions.">
+<meta name="description" content="Dewbar turns the icons at the top of your Mac into live answers. Hover Wi-Fi, battery, music or the clock. Free and open source.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Geist+Mono&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* One idea: the wall takes the colours of whatever the menu bar is saying. */
-@property --a{syntax:'<color>';inherits:true;initial-value:#9fd0ff}
-@property --b{syntax:'<color>';inherits:true;initial-value:#b9a9ff}
-@property --c{syntax:'<color>';inherits:true;initial-value:#8ff0dc}
-:root{color-scheme:light;--ink:#0b0b0c;--grey:#5c5d63;--pad:clamp(18px,4vw,64px);transition:--a 1.2s,--b 1.2s,--c 1.2s}
-:root,[data-m=wifi]{--a:#9fd0ff;--b:#b9a9ff;--c:#8ff0dc}
-[data-m=music]{--a:#cdb6ff;--b:#ff9fd0;--c:#a5f0c0}
-[data-m=battery]{--a:#ffc873;--b:#ff8f78;--c:#fff09a}
-[data-m=clock]{--a:#ffb9a3;--b:#8fb8ff;--c:#ffe09a}
-.glow{position:relative;isolation:isolate;overflow:hidden;background:var(--a)}
-.glow::before{content:"";position:absolute;z-index:-1;inset:-35%;background:radial-gradient(38% 42% at 24% 30%,var(--b),transparent 72%),radial-gradient(40% 46% at 78% 34%,var(--c),transparent 72%),radial-gradient(44% 40% at 62% 80%,var(--b),transparent 74%),radial-gradient(34% 36% at 20% 78%,var(--c),transparent 74%);animation:drift 26s ease-in-out infinite alternate;will-change:transform}
-@keyframes drift{0%{transform:rotate(0) scale(1)}50%{transform:rotate(14deg) translate(3%,-3%) scale(1.08)}100%{transform:rotate(-10deg) translate(-3%,3%) scale(1.03)}}
+@font-face{font-family:"Instrument Serif";src:url(assets/serif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+/* Glass over one painting. No black: the darkest tone is dusk blue. */
+@property --a{syntax:'<color>';inherits:true;initial-value:#7fb8ff}
+@property --b{syntax:'<color>';inherits:true;initial-value:#a99bff}
+@property --c{syntax:'<color>';inherits:true;initial-value:#7be3d0}
+:root{color-scheme:light;--cream:#fffaf2;--soft:rgba(255,250,242,.80);--navy:#26305a;--peach:#ffd3b0;--line:rgba(255,255,255,.24);--pad:clamp(16px,3.5vw,48px);--serif:"Instrument Serif",Georgia,serif;transition:--a 1.2s,--b 1.2s,--c 1.2s}
+:root,[data-m=wifi]{--a:#7fb8ff;--b:#a99bff;--c:#7be3d0}[data-m=music]{--a:#b79bff;--b:#ff9fd0;--c:#8fe6b0}[data-m=battery]{--a:#ffbd6b;--b:#ff8f78;--c:#ffe58a}[data-m=clock]{--a:#ff9f88;--b:#7fa6ff;--c:#ffd58a}
 *{box-sizing:border-box;min-width:0;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{background:#fff;color:var(--ink);font:400 18px/1.5 "Inter",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;scroll-padding-top:100px;background:#6f93d2}
+body{color:var(--cream);font:400 17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-:focus-visible{outline:3px solid #1657e0;outline-offset:3px}
-.in{max-width:1320px;margin:auto;padding-inline:var(--pad)}
-h2{font-weight:500;font-size:clamp(36px,5vw,68px);line-height:1.03;letter-spacing:-.045em;text-wrap:balance}
-h3{font-weight:500;font-size:clamp(25px,2.500vw,34px);line-height:1.12;letter-spacing:-.025em}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500}
-.btn:hover{background:#2b2c31}
-.cmd{display:flex;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:6px 6px 6px 20px;max-width:100%}
-.cmd code{flex:1;font:14px/1.5 "Geist Mono",ui-monospace,Menlo,monospace;white-space:nowrap;overflow-x:auto;scrollbar-width:none;padding:12px 14px 12px 0}
-.cmd button{flex:none;min-width:88px;height:46px;border-radius:9px;background:#fff;color:var(--ink);font-weight:500}
-.cmd button:hover{background:var(--a)}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.in{max-width:1240px;margin:auto;padding-inline:var(--pad)}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.022em;text-wrap:balance;text-shadow:0 2px 30px rgba(38,48,100,.35)}
+h2{font-size:clamp(42px,5.6vw,78px);line-height:1}h3{font-family:var(--serif);font-weight:400;font-size:clamp(29px,2.6vw,37px);line-height:1.08;letter-spacing:-.01em}
+.sec{padding-block:clamp(70px,9vw,130px)}.hd{text-align:center;max-width:800px;margin:0 auto clamp(34px,4.5vw,60px)}.hd p{margin-top:16px;font-size:19px;text-shadow:0 1px 14px rgba(38,48,100,.45)}
+/* the one glass recipe */
+.g{background:linear-gradient(155deg,rgba(92,116,176,.50),rgba(58,76,132,.46));border:1px solid var(--line);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 30px rgba(255,255,255,.05),0 24px 60px rgba(34,44,96,.20);backdrop-filter:blur(28px) saturate(1.35);-webkit-backdrop-filter:blur(28px) saturate(1.35)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:13px;font-weight:500;text-decoration:none;white-space:nowrap}
+.pe{background:linear-gradient(#fff8f0,var(--peach));color:var(--navy);box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(190,110,60,.55),0 10px 26px rgba(60,50,110,.22)}.pe:hover{background:linear-gradient(#fff,#ffdfc6)}
+.gl{border:1px solid rgba(255,255,255,.5);background:rgba(62,80,140,.46);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.gl:hover{background:rgba(62,80,140,.68)}
+.sky,.veil{position:fixed;inset:0;z-index:-2;pointer-events:none}.sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}.sky img+img{opacity:0}
+.veil{z-index:-1;opacity:0;background:rgba(66,84,146,.26);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true"><img src="assets/morning.webp" alt=""><img class="day" src="assets/day.webp" alt=""><img class="golden" src="assets/golden.webp" alt=""><img class="evening" src="assets/evening.webp" alt=""></div><div class="veil"></div>
 
 <style>
-.top{position:sticky;top:0;z-index:20;margin-bottom:-72px;background:rgba(255,255,255,.3);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5)}
-.top .in{display:flex;align-items:center;gap:30px;height:72px}
-.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:23px;letter-spacing:-.03em;text-decoration:none;margin-right:auto}
-.logo svg{width:18px;height:25px}
-.top nav{display:flex;gap:28px}.top nav a{text-decoration:none;font-size:17px}.top nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.hero{padding-top:72px}
-.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px clamp(30px,5vw,90px);align-items:end;padding-top:clamp(26px,4vw,58px)}
-h1{font-weight:500;font-size:clamp(50px,7.600vw,112px);line-height:.94;letter-spacing:-.055em}
-h1 span{display:block}
-.head p{font-size:clamp(18px,1.600vw,21px);line-height:1.42;max-width:30em;margin-bottom:20px}
-.repo{display:inline-block;margin-top:12px;font-size:17px;text-underline-offset:4px}
-.mac{position:relative;width:min(1440px,94vw);margin:clamp(34px,3.600vw,56px) auto 0;aspect-ratio:4600/3280;overflow:hidden}
-.mac>img{position:absolute;top:0;left:0;width:100%;height:auto;pointer-events:none;z-index:3}
-.screen{position:absolute;left:13.300%;top:1.200%;width:74.700%;height:66.300%;overflow:hidden;border-radius:2.200% 2.200% 0 0/3.400%;background:#0c1c4a url(assets/wall.jpg) center/cover;container-type:inline-size;z-index:1}
-.screen canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-.hit{position:absolute;top:0;padding:0;z-index:4}
-.win{position:absolute;left:6cqw;top:9.500cqw;width:35cqw;height:25cqw;background:rgba(250,250,252,.94);border-radius:1.300cqw;box-shadow:0 2cqw 5cqw rgba(4,8,40,.42),0 0 0 .5px rgba(0,0,0,.25);color:#1b1c22;display:grid;grid-template-columns:29% 1fr;overflow:hidden;font-size:1.080cqw;line-height:1.5}
-.side{background:rgba(222,225,236,.8);padding:1cqw .8cqw}
-.side i{display:inline-block;width:1.050cqw;height:1.050cqw;border-radius:50%;margin-right:.5cqw;background:#ff6159}.side i:nth-child(2){background:#ffbd2e}.side i:nth-child(3){background:#28c941}
-.side p{padding:.45cqw .8cqw;border-radius:.6cqw;margin-top:.25cqw}.side p:first-of-type{margin-top:1.300cqw;background:#2f66e8;color:#fff}
-.note{padding:1.600cqw 1.900cqw}.note b{display:block;font-size:1.850cqw;line-height:1.15;letter-spacing:-.03em;font-weight:600;margin-bottom:1.200cqw}
-.note label{display:flex;gap:.8cqw;align-items:center;padding:.38cqw 0}.note label::before{content:"";width:1.250cqw;height:1.250cqw;border-radius:50%;border:.14cqw solid #a9adba;flex:none}.note .y{color:#8a8d98}.note .y::before{background:#2f66e8;border-color:#2f66e8}
-.play{position:absolute;right:6cqw;top:19cqw;width:12.500cqw;padding:1cqw;border-radius:1.500cqw;background:rgba(18,16,38,.62);color:#fff;box-shadow:0 2cqw 4cqw rgba(4,8,40,.4);font-size:1.050cqw;line-height:1.4}
-.play img{border-radius:.8cqw;margin-bottom:.8cqw}.play b{display:block;font-weight:600;font-size:1.180cqw}.play span{opacity:.7}
-.dock{position:absolute;bottom:1.300cqw;left:50%;transform:translateX(-50%);display:flex;gap:.7cqw;padding:.6cqw;border-radius:1.450cqw;background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45)}
-.dock svg{width:3.300cqw;height:3.300cqw;border-radius:.850cqw;display:block}
-@media(max-width:860px){.top nav{display:none}.head{grid-template-columns:minmax(0,1fr)}.mac{width:178vw;margin-left:-66vw}}
+.top{position:sticky;top:12px;z-index:20;margin:12px auto 0;width:min(1240px,100% - 24px);display:flex;align-items:center;gap:20px;padding:9px 10px 9px 20px;border-radius:18px;border:1px solid transparent;transition:background .35s,border-color .35s,box-shadow .35s}
+.top.on{background:rgba(82,104,166,.48);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 36px rgba(34,44,96,.2);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}
+.logo{display:flex;align-items:center;gap:9px;font:400 30px/1 var(--serif);text-decoration:none;flex:1}.logo svg{width:15px;height:21px}
+.top nav{display:flex;gap:30px}.top nav a{text-decoration:none;padding:10px 0}.top nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}.top .r{flex:1;display:flex;justify-content:flex-end}.top .btn{min-height:44px;padding:0 20px;border-radius:11px}
+.hero{text-align:center;padding-top:clamp(40px,6.2vw,92px)}
+.new{display:inline-flex;gap:12px;align-items:center;text-decoration:none;font-size:16px}.new b{color:var(--peach);font-weight:500;padding-right:12px;border-right:1px solid rgba(255,255,255,.4)}.new:hover span{text-decoration:underline;text-underline-offset:5px}
+h1{font-size:clamp(60px,9.2vw,136px);line-height:.93;margin-top:20px}h1 span{display:block}
+.hero .lede{font-size:clamp(18px,1.6vw,21px);max-width:32em;margin:24px auto 0;text-shadow:0 1px 16px rgba(38,48,100,.5);text-wrap:balance}
+.act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+.line{display:block;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:18px auto 0;overflow-wrap:anywhere;width:fit-content;max-width:100%;padding:11px 20px;border-radius:13px;background:rgba(62,80,140,.52);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.screen{position:relative;width:min(1180px,100% - 24px);margin:clamp(40px,5vw,70px) auto 0;height:clamp(430px,50vw,640px);overflow:hidden;container-type:inline-size;text-align:left;border-radius:26px;background:linear-gradient(160deg,rgba(120,146,206,.34),rgba(66,86,146,.34))}
+.screen::before{content:"";position:absolute;inset:-30%;background:radial-gradient(32% 40% at 74% 24%,var(--a),transparent 70%),radial-gradient(30% 40% at 24% 72%,var(--b),transparent 70%),radial-gradient(28% 36% at 80% 82%,var(--c),transparent 70%);opacity:.42;animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:rotate(16deg) scale(1.12) translate(-3%,3%)}}
+.screen canvas,.scr canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.hit{position:absolute;top:0;padding:0;z-index:4}
+.win{position:absolute;z-index:1;left:4.6%;top:92px;width:min(560px,60%);bottom:104px;border-radius:18px;display:grid;grid-template-columns:150px 1fr;overflow:hidden;font-size:14.5px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 20px 50px rgba(34,44,96,.22)}
+.side{padding:18px 12px;border-right:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08)}.side i{display:inline-block;width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.5);margin:0 3px}.side p{padding:7px 12px;border-radius:9px;margin-top:3px}.side p:first-of-type{margin-top:16px;background:rgba(255,255,255,.24)}
+.note{padding:22px 28px}.note b{font:400 32px/1.1 var(--serif);display:block;margin-bottom:12px}.note label{display:flex;gap:11px;align-items:center;padding:7px 0}.note label::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);flex:none}.note .y{color:rgba(255,250,242,.7)}.note .y::before{background:var(--peach);border-color:var(--peach)}
+.play{position:absolute;z-index:1;right:4.6%;bottom:104px;width:190px;padding:13px;border-radius:20px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 20px 50px rgba(34,44,96,.22);font-size:14px;line-height:1.4}.play img{display:block;width:100%;height:auto;border-radius:11px;margin-bottom:10px}.play b{display:block;font-weight:600;font-size:15px}.play span{color:var(--soft)}
+.dock{position:absolute;z-index:1;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:9px;padding:9px;border-radius:20px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.36)}.dock svg{width:44px;height:44px;border-radius:11px;display:block}
+.try{margin-top:18px;font-size:16px;text-shadow:0 1px 14px rgba(38,48,100,.6)}
+@media(max-width:860px){.top nav{display:none}.play{display:none}.win{width:auto;right:4.6%}}
+@media(max-width:560px){.win{grid-template-columns:1fr;top:84px}.side{display:none}.dock svg{width:36px;height:36px}}
 </style>
-<header class="top"><div class="in"><a class="logo" href="#top"><svg viewBox="0 0 28 38" fill="currentColor"><path d="M14 0c8 11 14 17 14 24.500a14 13.500 0 0 1-28 0C0 17 6 11 14 0z"/></svg>Dewbar</a>
-<nav><a href="#features">Features</a><a href="#install">Install</a><a href="#customize">Customize</a><a href="#questions">Questions</a></nav><a class="btn" href="https://github.com/Bharathshiva24/dewbar">GitHub</a></div></header>
-<section class="hero glow" id="top">
-  <div class="in head">
+<header class="top"><a class="logo" href="#top"><svg viewBox="0 0 28 38" fill="currentColor" aria-hidden="true"><path d="M14 0c8 11 14 17 14 24.5a14 13.500 0 0 1-28 0C0 17 6 11 14 0z"/></svg>Dewbar</a><nav><a href="#features">Features</a><a href="#customize">Customize</a><a href="#install">Install</a><a href="#questions">Questions</a></nav><div class="r"><a class="btn pe" href="https://github.com/Bharathshiva24/dewbar">GitHub</a></div></header>
+<section class="hero" id="top">
+  <div class="in">
+    <a class="new" href="#clock"><b>New</b><span>Weather and calendar, behind your clock</span></a>
     <h1><span>Look up.</span><span>It’s all there.</span></h1>
-    <div><p>Dewbar turns the icons at the top of your Mac into live answers. Hover over Wi-Fi, battery, music or the clock, read, move away.</p>
-    <div class="cmd"><code tabindex="0">curl -fsSL https://raw.githubusercontent.com/Bharathshiva24/dewbar/main/install.sh | bash</code><button data-copy aria-live="polite">Copy</button></div>
-    <a class="repo" href="https://github.com/Bharathshiva24/dewbar">github.com/Bharathshiva24/dewbar</a></div>
+    <p class="lede">Dewbar turns the icons at the top of your Mac into live answers. Hover, read, move away.</p>
+    <div class="act"><button class="btn pe" data-copy="cmd" aria-live="polite">Copy install command</button><a class="btn gl" href="https://github.com/Bharathshiva24/dewbar">View on GitHub</a></div>
+    <code class="line" id="cmd">curl -fsSL https://raw.githubusercontent.com/Bharathshiva24/dewbar/main/install.sh | bash</code>
   </div>
-  <div class="mac"><div class="screen" id="screen">
+  <div class="screen g" id="screen">
     <div class="win" aria-hidden="true"><div class="side"><i></i><i></i><i></i><p>Today</p><p>Launch</p><p>Reading</p><p>Groceries</p><p>Someday</p></div><div class="note"><b>Monday</b><label class="y">Send the December invoice</label><label class="y">Export icon set</label><label>Review the landing page</label><label>Call the framing shop</label><label>Book train for Friday</label></div></div>
     <div class="play" aria-hidden="true"><img id="pc" src="assets/cover-1.svg" alt=""><b id="pt">Slow Sunday</b><span id="pa">Ama Wells</span></div>
     <div class="dock" id="dock" aria-hidden="true"></div>
-    <canvas id="demo" role="img" aria-label="A MacBook whose menu bar opens into a live strip"></canvas>
-  </div><img src="assets/macbook.webp" alt="" width="2100" height="1890"></div>
+    <canvas id="demo" role="img" aria-label="A Mac screen whose menu bar opens into a live strip"></canvas>
+  </div>
+  <p class="try">Try it: hover the icons or the clock in the menu bar. Songs and numbers are samples.</p>
 </section>
 
 <style>
-.feat{padding-block:clamp(80px,10vw,150px)}
-.feat h2{max-width:13em}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:clamp(36px,5vw,68px)}
-.card{border-radius:22px;overflow:hidden;position:relative;display:flex;flex-direction:column}
-.card.w{grid-column:1/-1}
-.card canvas{display:block;width:100%;height:150px}
-.card.w canvas{height:250px}.card.tall canvas{height:310px}
-.card .t{padding:0 clamp(22px,3vw,44px) clamp(26px,3vw,42px);margin-top:auto}
-.card p{max-width:33em;margin-top:10px}
-.w .t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.150fr);gap:14px 50px;align-items:start}.w p{margin-top:2px}
-.covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 clamp(22px,3vw,44px) 30px}
-.covers button{padding:0;border-radius:10px;overflow:hidden;opacity:.55;transform:scale(.94);transition:.3s;aspect-ratio:1}.covers button:hover{opacity:.85}.covers button[aria-pressed=true]{opacity:1;transform:none;box-shadow:0 12px 28px rgba(50,20,110,.35)}
-.covers img,.play img{display:block;width:100%;height:auto}
-.load{display:grid;gap:12px;align-content:center;flex:1;padding:0 clamp(22px,3vw,44px) 30px}.load div{display:grid;grid-template-columns:96px 1fr;align-items:center;font-size:16px}.load i{height:32px;background:var(--ink);border-radius:7px}
-@media(max-width:860px){.cards,.w .t{grid-template-columns:minmax(0,1fr)}.card canvas,.card.w canvas{height:130px}.card.tall canvas{height:160px}}
+.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.tile{grid-column:span 7;position:relative;overflow:hidden;display:flex;flex-direction:column}.tile.n{grid-column:span 5}
+.tile::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(60% 70% at 50% 8%,var(--a),transparent 72%),radial-gradient(50% 60% at 100% 60%,var(--b),transparent 72%),radial-gradient(50% 60% at 0 80%,var(--c),transparent 74%);opacity:.38}
+.tile canvas{display:block;width:100%;height:200px}.tile.d canvas{height:270px}
+.tile .t{padding:0 clamp(22px,2.6vw,36px) clamp(24px,2.6vw,34px);margin-top:auto}.tile p{margin-top:9px;max-width:32em}
+.covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 clamp(22px,2.6vw,36px) 26px}.covers button{padding:0;border-radius:12px;overflow:hidden;opacity:.62;transform:scale(.93);transition:.3s;aspect-ratio:1}.covers button:hover{opacity:.9}.covers button[aria-pressed=true]{opacity:1;transform:none;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 14px 30px rgba(38,48,100,.3)}.covers img{display:block;width:100%;height:auto}
+.load{display:grid;gap:11px;align-content:center;flex:1;padding:0 clamp(22px,2.6vw,36px) 28px}.load div{display:grid;grid-template-columns:100px 1fr;align-items:center;font-size:16px}.load i{height:26px;border-radius:8px;background:linear-gradient(90deg,#fff2dc,var(--a));box-shadow:inset 0 1px 0 #fff}
+@media(max-width:860px){.tile,.tile.n{grid-column:1/-1}.tile canvas{height:140px}.tile.d canvas{height:190px}}
 </style>
-<section class="feat in" id="features">
-  <h2>The icons you already have, finally talking</h2>
-  <div class="cards">
-    <article class="card w glow" data-m="wifi"><canvas data-m="wifi"></canvas><div class="t"><h3>Is it the Wi-Fi, or is it the website?</h3><p>See the network you’re on, what’s moving down and up this second, and how strong the signal is. If the numbers look healthy, it’s the website.</p></div></article>
-    <article class="card glow" data-m="music"><canvas data-m="music"></canvas><div class="covers" id="covers"></div><div class="t"><h3>Skip a song without leaving your work</h3><p>See and control what’s playing in Spotify, Apple Music, or a YouTube tab in your browser. Try the buttons above.</p></div></article>
-    <article class="card glow" data-m="battery"><canvas data-m="battery"></canvas><div class="load" aria-label="Sample CPU use by app"><div><span>Browser</span><i style="width:64%"></i></div><div><span>Design app</span><i style="width:27%"></i></div><div><span>Mail</span><i style="width:7%"></i></div></div><div class="t"><h3>Find out what’s eating your battery</h3><p>Real time remaining instead of a percentage, plus the app that’s working your Mac the hardest.</p></div></article>
-    <article class="card w tall glow" data-m="clock"><canvas data-m="clock"></canvas><div class="t"><h3>Your day, behind the clock</h3><p>Hover the date and time for the weather where you are, this week at a glance, and what’s next in your calendar.</p></div></article>
+<section class="sec in" id="features">
+  <div class="hd"><h2>The icons you already have, finally talking</h2><p>Dewbar adds nothing to your menu bar. It works from what’s there.</p></div>
+  <div class="tiles">
+    <article class="tile g" data-m="wifi"><canvas data-m="wifi"></canvas><div class="t"><h3>Is it the Wi-Fi, or is it the website?</h3><p>Your network, what’s moving down and up this second, and how strong the signal is. If the numbers look healthy, it’s the website.</p></div></article>
+    <article class="tile n d g" data-m="clock" id="clock"><canvas data-m="clock"></canvas><div class="t"><h3>Your day, behind the clock</h3><p>Local weather, this week, and what’s next in your calendar.</p></div></article>
+    <article class="tile n g" data-m="music"><canvas data-m="music"></canvas><div class="covers" id="covers"></div><div class="t"><h3>Skip a song without leaving your work</h3><p>Spotify, Apple Music, or a YouTube tab in your browser.</p></div></article>
+    <article class="tile g" data-m="battery"><canvas data-m="battery"></canvas><div class="load" role="img" aria-label="Sample CPU use by app"><div><span>Browser</span><i style="width:78%"></i></div><div><span>Design app</span><i style="width:34%"></i></div><div><span>Mail</span><i style="width:9%"></i></div></div><div class="t"><h3>Find out what’s eating your battery</h3><p>Time left instead of a percentage, plus the app that’s working your Mac the hardest.</p></div></article>
   </div>
 </section>
 
 <style>
-.less{background:var(--ink);color:#fff;padding-block:clamp(80px,9vw,140px)}
-.less{position:relative;isolation:isolate;overflow:hidden}.less::after{content:"";position:absolute;z-index:-1;width:70vw;height:70vw;right:-34vw;top:-38vw;border-radius:50%;background:radial-gradient(closest-side,var(--b),transparent);opacity:.28}
-.less h2{max-width:12em}
-.less ul{list-style:none;padding:0;margin-top:clamp(36px,5vw,70px)}
-.less li{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,1.500fr) 176px;gap:10px 40px;align-items:center;padding:26px 0;border-top:1px solid #3a3b41}
-.less li b{font-weight:500;font-size:clamp(20px,1.900vw,26px);letter-spacing:-.02em;line-height:1.2}
-.way{display:flex;flex-wrap:wrap;gap:6px}.way span{background:#27282d;color:#c9cad0;border-radius:8px;padding:6px 12px;font-size:16px}
-.less em{background:linear-gradient(100deg,var(--a),var(--b));white-space:nowrap;font-style:normal;font-weight:500;border-radius:8px;padding:6px 14px;color:var(--ink);justify-self:start}
+.less{padding:clamp(10px,1.6vw,22px) clamp(18px,3vw,44px)}.less ul{list-style:none;padding:0}
+.less li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) 150px;gap:12px 36px;align-items:center;padding:24px 0;border-top:1px solid var(--line)}.less li:first-child{border:0}
+.less b{font:400 clamp(25px,2.2vw,31px)/1.12 var(--serif)}.way{display:flex;flex-wrap:wrap;gap:7px}.way span{border:1px solid var(--line);background:rgba(255,255,255,.10);border-radius:9px;padding:6px 12px;font-size:15.5px;color:var(--soft)}
+.less em{font-style:normal;font-weight:500;color:var(--navy);background:linear-gradient(100deg,color-mix(in srgb,var(--a) 62%,#fff),color-mix(in srgb,var(--b) 62%,#fff));border-radius:10px;padding:8px 14px;justify-self:start;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
 @media(max-width:860px){.less li{grid-template-columns:minmax(0,1fr)}}
-.drop{display:block;width:100%;height:clamp(34px,5vw,74px);background:#fff}
 </style>
-<section class="less"><div class="in">
-  <h2>A glance instead of a detour</h2>
-  <ul>
+<section class="sec in">
+  <div class="hd"><h2>A glance instead of a detour</h2></div>
+  <div class="less g"><ul>
     <li><b>How fast is my connection right now?</b><div class="way"><span>Open browser</span><span>Find a speed test</span><span>Press start</span><span>Wait</span></div><em data-m="wifi">Hover Wi-Fi</em></li>
-    <li><b>What song is this?</b><div class="way"><span>Leave your window</span><span>Open the player</span><span>Come back</span></div><em data-m="music">Hover music</em></li>
+    <li><b>What song is this?</b><div class="way"><span>Leave your window</span><span>Open the player</span><span>Come back</span></div><em data-m="music">Hover play</em></li>
     <li><b>Which app is working so hard?</b><div class="way"><span>Open Activity Monitor</span><span>Sort by CPU</span><span>Close it again</span></div><em data-m="battery">Hover battery</em></li>
-    <li><b>Do I have time before my next meeting?</b><div class="way"><span>Open Calendar</span><span>Find today</span><span>Open Weather too</span></div><em data-m="clock">Hover the clock</em></li>
-  </ul>
-</div></section>
-<svg class="drop" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1000C860 0 830 58 690 58H310C170 58 140 0 0 0Z" fill="#0b0b0c"/></svg>
+    <li><b>Do I have time before my next meeting?</b><div class="way"><span>Open Calendar</span><span>Find today</span><span>Open Weather too</span></div><em data-m="clock">Hover clock</em></li>
+  </ul></div>
+</section>
 
 <style>
-.inst{padding-block:clamp(60px,7vw,110px) clamp(80px,10vw,150px)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.150fr);gap:clamp(34px,6vw,100px);align-items:center}
-.inst ol{list-style:none;padding:0;margin-top:clamp(26px,3vw,44px);display:grid;gap:24px}
-.inst li b{display:block;font-weight:500;font-size:22px;letter-spacing:-.02em}.inst li{color:var(--grey)}.inst li b{color:var(--ink)}
-.stagey{border-radius:22px;padding:clamp(18px,4vw,56px)}
-.term{background:#15161a;color:#e9eaee;border-radius:13px;box-shadow:0 26px 60px rgba(10,14,40,.32);overflow:hidden}
-.term header{display:flex;gap:8px;padding:14px 16px}.term header i{width:12px;height:12px;border-radius:50%;background:#ff6159}.term header i:nth-child(2){background:#ffbd2e}.term header i:nth-child(3){background:#28c941}
-.term pre{font:14px/1.750 "Geist Mono",ui-monospace,Menlo,monospace;padding:8px 20px 28px;white-space:pre-wrap;overflow-wrap:anywhere}
-.term s{text-decoration:none;color:#9a9ca6}.term u{text-decoration:none;color:#5ee08a}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.yours{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;padding:clamp(20px,3vw,44px);padding-bottom:0;overflow:hidden}
+.mac{position:relative;aspect-ratio:4600/3380;overflow:hidden;margin-left:-4%;align-self:end}.mac>img{position:absolute;top:0;left:0;width:100%;height:auto;z-index:2;pointer-events:none}
+.scr{position:absolute;left:13.3%;top:1.2%;width:74.7%;height:64.2%;overflow:hidden;background:url(assets/golden.webp) 50% 70%/cover;border-radius:2.2% 2.2% 0 0/3.4%}.scr canvas{z-index:1}
+.set{border-radius:18px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.36);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 20px 50px rgba(34,44,96,.2);margin-bottom:clamp(20px,3vw,44px)}
+.set header{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;padding:14px 18px;font-weight:600;text-align:center}.set header span{display:flex;gap:7px}.set header i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.55)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 18px;border-top:1px solid rgba(255,255,255,.2);min-height:58px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{width:36px;height:36px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.7)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px rgba(255,255,255,.95)}
+.set input[type=range]{width:min(180px,44vw);height:36px;appearance:none;background:none;cursor:pointer}.set input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:rgba(255,255,255,.42)}.set input::-moz-range-track{height:6px;border-radius:9px;background:rgba(255,255,255,.42)}.set input::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(38,48,100,.4)}.set input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff}
+.set input[type=checkbox]{appearance:none;width:48px;height:29px;border-radius:99px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.4);position:relative;cursor:pointer;transition:.2s;margin:0}.set input[type=checkbox]::after{content:"";position:absolute;width:23px;height:23px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s;box-shadow:0 2px 5px rgba(38,48,100,.35)}.set input:checked[type=checkbox]{background:#ffb988}.set input:checked[type=checkbox]::after{left:21px}
+@media(max-width:860px){.yours{grid-template-columns:minmax(0,1fr)}.mac{order:2;width:128%;margin-left:-26%}.set{margin-bottom:0}}
 </style>
-<section class="inst in two" id="install">
-  <div><h2>One line, then it’s running</h2>
-  <ol><li><b>Copy the command</b>It’s the same line as at the top of this page.</li><li><b>Paste it into Terminal and press Return</b>Dewbar is built on your own Mac from the source on GitHub. No password needed.</li><li><b>Look up</b>Allow Dewbar under Accessibility, and it works from the icons you already have. It adds none of its own.</li></ol></div>
-  <div class="stagey glow"><div class="term"><header><i></i><i></i><i></i></header><pre><s>~ %</s> curl -fsSL https://raw.githubusercontent.com/Bharathshiva24/dewbar/main/install.sh | bash
+<section class="sec in" id="customize">
+  <div class="hd"><h2>Make it yours</h2><p>Open Dewbar like any other app to change it. Try it here and watch the MacBook.</p></div>
+  <div class="yours g">
+    <div class="mac"><div class="scr"><canvas id="mini" role="img" aria-label="A MacBook showing the strip with your changes"></canvas></div><img src="assets/macbook.webp" alt="" width="2100" height="1890"></div>
+    <div class="set"><header><span aria-hidden="true"><i></i><i></i><i></i></span>Dewbar</header>
+      <div class="row"><span>Colours</span><div class="sw" id="sw"></div></div>
+      <div class="row"><label for="wide">Strip width</label><input type="range" id="wide" min="112" max="160" value="112"></div>
+      <div class="row"><label for="t-wifi">Wi-Fi</label><input type="checkbox" id="t-wifi" data-t="wifi" checked></div>
+      <div class="row"><label for="t-battery">Battery</label><input type="checkbox" id="t-battery" data-t="battery" checked></div>
+      <div class="row"><label for="t-music">Music</label><input type="checkbox" id="t-music" data-t="music" checked></div>
+      <div class="row"><label for="t-clock">Date and time</label><input type="checkbox" id="t-clock" data-t="clock" checked></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.inst{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}
+.inst ol{list-style:none;margin:0;padding:clamp(22px,2.6vw,38px);display:grid;gap:24px;align-content:center}.inst li b{display:block;font:400 28px/1.15 var(--serif);margin-bottom:5px}.inst li{color:var(--soft)}.inst li b{color:var(--cream)}
+.term{padding:18px clamp(18px,2.4vw,32px) 28px;display:flex;flex-direction:column}.term header{display:flex;gap:7px;padding-bottom:18px}.term header i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.5)}
+.term pre{font:14.5px/1.750 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:22px}.term u{text-decoration:none;color:#c9ffd9}.term s{text-decoration:none;color:var(--soft)}.term .btn{align-self:start;margin-top:auto}
+@media(max-width:860px){.inst{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec in" id="install">
+  <div class="hd"><h2>One line, then it’s running</h2></div>
+  <div class="inst">
+    <ol class="g"><li><b>Copy the command</b>It works on any Mac with macOS 13 or later.</li><li><b>Paste it into Terminal</b>Dewbar is built on your own Mac from the source on GitHub. No password needed.</li><li><b>Allow it, then look up</b>Switch Dewbar on under Accessibility, so it can find the icons in your menu bar.</li></ol>
+    <div class="term g"><header><i></i><i></i><i></i></header><pre><s>~ %</s> curl -fsSL https://raw.githubusercontent.com/Bharathshiva24/dewbar/main/install.sh | bash
 
   Dewbar
 
   Building (about a minute)...
-  <u>Done. Dewbar is running.</u>
-  <s>Its window opens. Allow Dewbar under
-  Accessibility, then hover your menu bar.</s></pre></div></div>
+  <u>Done. Dewbar is running.</u></pre><button class="btn pe" data-copy="cmd" aria-live="polite">Copy install command</button></div>
+  </div>
 </section>
 
 <style>
-.yours{padding-bottom:clamp(80px,10vw,150px)}
-.pane{border-radius:24px;padding:clamp(20px,5vw,72px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.050fr);gap:clamp(30px,5vw,80px);align-items:center}
-.pane p{margin-top:16px;max-width:28em}
-.set{background:rgba(255,255,255,.86);border-radius:16px;box-shadow:0 26px 60px rgba(20,20,60,.22);overflow:hidden;font-size:16px}
-.set header{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;padding:13px 16px;font-weight:600;text-align:center;border-bottom:1px solid rgba(0,0,0,.09)}
-.set header span{display:flex;gap:7px}.set header i{width:12px;height:12px;border-radius:50%;background:#ff6159}.set header i:nth-child(2){background:#ffbd2e}.set header i:nth-child(3){background:#28c941}
-.set .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-bottom:1px solid rgba(0,0,0,.07)}.set .row:last-child{border:0}
-.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{width:38px;height:38px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.16)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2.500px var(--ink)}
-.set input[type=range]{width:min(220px,46vw);height:44px;accent-color:var(--ink)}
-.set input[type=checkbox]{appearance:none;width:46px;height:28px;border-radius:99px;background:#c9cad0;position:relative;cursor:pointer;transition:.2s;margin:0}.set input[type=checkbox]::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.set input:checked[type=checkbox]{background:var(--ink)}.set input:checked[type=checkbox]::after{left:20px}
-@media(max-width:860px){.pane{grid-template-columns:minmax(0,1fr)}}
+.perm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.perm div{padding:clamp(22px,2.6vw,34px);border:solid var(--line);border-width:0 1px 1px 0}.perm div:nth-child(3n){border-right:0}.perm div:nth-child(n+4){border-bottom:0}
+.perm dt{font:400 28px/1.12 var(--serif)}.perm dd{margin-top:9px;color:var(--soft)}
+@media(max-width:860px){.perm{grid-template-columns:minmax(0,1fr)}.perm div{border-width:0 0 1px!important}.perm div:last-child{border:0!important}}
+.q{max-width:860px;margin:auto;padding:8px clamp(20px,3vw,38px)}
+.q details{border-top:1px solid var(--line);padding:19px 0}.q details:first-child{border:0}.q summary{list-style:none;cursor:pointer;font:400 clamp(24px,2.2vw,29px)/1.2 var(--serif);display:flex;justify-content:space-between;gap:20px}.q summary::-webkit-details-marker{display:none}
+.q summary::after{content:"";width:14px;height:14px;flex:none;margin-top:9px;background:linear-gradient(currentColor 0 0) center/100% 1.5px no-repeat,linear-gradient(currentColor 0 0) center/1.5px 100% no-repeat}.q details[open] summary::after{background-size:100% 1.5px,0 0}.q details p{color:var(--soft);margin-top:9px;max-width:42em}
 </style>
-<section class="yours in" id="customize"><div class="pane glow">
-  <div><h2>Make it yours</h2><p>Open Dewbar like any other app to change it. Pick colours for each strip, set its width and speed, and switch off what you don’t need. Try it here: the MacBook at the top follows along.</p></div>
-  <div class="set"><header><span aria-hidden="true"><i></i><i></i><i></i></span>Dewbar</header>
-    <div class="row"><span>Colours</span><div class="sw" id="sw"></div></div>
-    <div class="row"><label for="wide">Strip width</label><input type="range" id="wide" min="112" max="160" value="112"></div>
-    <div class="row"><label for="t-wifi">Wi-Fi</label><input type="checkbox" id="t-wifi" data-t="wifi" checked></div>
-    <div class="row"><label for="t-battery">Battery</label><input type="checkbox" id="t-battery" data-t="battery" checked></div>
-    <div class="row"><label for="t-music">Music</label><input type="checkbox" id="t-music" data-t="music" checked></div>
-    <div class="row"><label for="t-clock">Date and time</label><input type="checkbox" id="t-clock" data-t="clock" checked></div>
-  </div>
-</div></section>
-
-<style>
-.perm{background:#f1f2f4;padding-block:clamp(80px,9vw,140px)}
-.perm dl{margin-top:clamp(34px,4vw,60px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,4vw,64px)}
-.perm dt{font-weight:500;font-size:23px;letter-spacing:-.02em;line-height:1.2;padding-top:18px;border-top:2px solid var(--ink)}.perm dd{margin-top:10px;color:#494a50}
-.perm h2{max-width:14em}
-@media(max-width:860px){.perm dl{grid-template-columns:minmax(0,1fr)}}
-.q{padding-block:clamp(80px,10vw,150px);align-items:start}
-.q details{border-top:1px solid #cfd0d5;padding:20px 0}.q details:last-child{border-bottom:1px solid #cfd0d5}
-.q summary{list-style:none;cursor:pointer;font-weight:500;font-size:21px;letter-spacing:-.018em;display:flex;justify-content:space-between;gap:20px}
-.q summary::-webkit-details-marker{display:none}.q summary::after{content:"";width:13px;height:13px;flex:none;margin-top:9px;background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 100% no-repeat}
-.q details[open] summary::after{background-size:100% 2px,0 0}.q details p{color:var(--grey);margin-top:10px;max-width:36em}
-</style>
-<section class="perm" id="permissions"><div class="in">
-  <h2>What it asks for, and exactly why</h2>
-  <dl>
+<section class="sec in" id="permissions">
+  <div class="hd"><h2>What it asks for, and exactly why</h2></div>
+  <dl class="perm g">
     <div><dt>Accessibility</dt><dd>To find Apple’s icons in the menu bar, and to pause or skip browser media. Dewbar can’t work without it, unless you let it add its own icons.</dd></div>
     <div><dt>Location</dt><dd>For your network’s name and the local weather. Your rough area, not your exact position, goes to the weather service Open-Meteo.</dd></div>
     <div><dt>Calendars</dt><dd>To show your next event. It’s read on your Mac and never leaves it.</dd></div>
-    <div><dt>Your music app or browser</dt><dd>To read what’s playing. A browser is asked only once something plays, and only tabs on music and video sites are kept.</dd></div>
-    <div><dt>The rest is up to you</dt><dd>Say no to location, calendars or music and only that part goes quiet. Weather has its own switch in Dewbar’s window.</dd></div>
+    <div><dt>Music app or browser</dt><dd>To read what’s playing. A browser is asked only once something plays, and only tabs on music and video sites are kept.</dd></div>
+    <div><dt>The rest is up to you</dt><dd>Say no to location, calendars or music and only that part goes quiet. Weather has its own switch.</dd></div>
     <div><dt>No account, no tracking</dt><dd>Dewbar only goes online for the weather and for the cover of the Spotify song or YouTube video you’re playing.</dd></div>
   </dl>
-</div></section>
-<section class="q in two" id="questions">
-  <h2>Questions you might have</h2>
-  <div>
+</section>
+<section class="sec in" id="questions">
+  <div class="hd"><h2>Questions you might have</h2></div>
+  <div class="q g">
     <details open><summary>Which Macs does it work on?</summary><p>Any Mac running macOS 13 or later. On a Mac without a battery, there’s no battery strip.</p></details>
     <details><summary>I hover, but nothing happens</summary><p>Open Dewbar and check that Accessibility says it’s allowed. If you’ve just updated, switch Dewbar off and on again in that list.</p></details>
     <details><summary>There’s no play icon in my menu bar</summary><p>macOS calls it Now Playing. Set it to always show in System Settings, under Control Center. Dewbar uses that icon for music.</p></details>
@@ -222,32 +198,26 @@ h1 span{display:block}
 </section>
 
 <style>
-.end{background:var(--ink);color:#fff;position:relative;isolation:isolate;overflow:hidden;padding-top:clamp(70px,8vw,120px)}
-.end::before{content:"";position:absolute;z-index:-1;inset:30% -20% -45%;background:radial-gradient(34% 50% at 22% 60%,var(--b),transparent 72%),radial-gradient(38% 56% at 55% 72%,var(--a),transparent 72%),radial-gradient(32% 50% at 84% 58%,var(--c),transparent 72%);opacity:.75;filter:blur(30px);animation:drift 26s ease-in-out infinite alternate}
-.ft{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,.7fr));gap:44px clamp(24px,4vw,60px)}
-.ft h2{max-width:9em;margin-bottom:26px}.ft .cmd{background:#fff;color:var(--ink);max-width:520px}.ft .cmd button{background:var(--ink);color:#fff}.ft .cmd button:hover{background:#33343a}
-.ft b{font-weight:500;color:#a9abb4;display:block;margin-bottom:8px}.ft nav a{display:block;padding:7px 0;text-decoration:none}.ft nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.word{font-weight:600;font-size:clamp(88px,26.500vw,420px);line-height:.8;letter-spacing:-.075em;text-align:center;margin:clamp(50px,7vw,100px) 0 0;color:#fff;user-select:none;transform:translateX(-.030em)}
-.base{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between;color:#fff;font-size:16px;background:rgba(11,11,12,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);position:relative;margin-top:-.2em}
-.base .in{width:100%;display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between;padding-block:20px}
-@media(max-width:980px){.ft{grid-template-columns:repeat(3,minmax(0,1fr))}.ft>div{grid-column:1/-1}}
-@media(max-width:480px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.foot{width:min(1240px,100% - 24px);margin:clamp(30px,5vw,70px) auto 12px;padding:clamp(28px,4vw,60px) clamp(22px,4vw,60px) 0;overflow:hidden;border-radius:30px}
+.ft{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,.7fr));gap:40px clamp(20px,3vw,50px)}.ft h2{max-width:8em;font-size:clamp(40px,4.6vw,64px);margin-bottom:24px}.ft .act{justify-content:flex-start;margin:0}
+.ft b{font:400 25px/1.2 var(--serif);display:block;margin-bottom:8px}.ft nav a{display:block;padding:7px 0;text-decoration:none;color:var(--soft)}.ft nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
+.word{font:400 clamp(110px,29vw,390px)/.74 var(--serif);letter-spacing:-.045em;text-align:center;margin:clamp(44px,6vw,86px) 0 -.04em;background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,211,176,.30));-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:.06em;user-select:none}
+.base{display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:space-between;padding:20px 0;border-top:1px solid var(--line);color:var(--soft);font-size:15.5px}
+@media(max-width:980px){.ft{grid-template-columns:repeat(3,minmax(0,1fr))}.ft>div{grid-column:1/-1}}@media(max-width:520px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<footer class="end">
-  <div class="in ft">
-    <div><h2>Free, open, and yours to change</h2><div class="cmd"><code tabindex="0">curl -fsSL https://raw.githubusercontent.com/Bharathshiva24/dewbar/main/install.sh | bash</code><button data-copy aria-live="polite">Copy</button></div></div>
-    <nav aria-label="Dewbar"><b>Dewbar</b><a href="#features">Features</a><a href="#install">Install</a><a href="#customize">Customize</a></nav>
+<footer class="foot g">
+  <div class="ft"><div><h2>Free, open, and yours to change</h2><div class="act"><button class="btn pe" data-copy="cmd" aria-live="polite">Copy install command</button></div></div>
+    <nav aria-label="Dewbar"><b>Dewbar</b><a href="#features">Features</a><a href="#customize">Customize</a><a href="#install">Install</a></nav>
     <nav aria-label="Help"><b>Help</b><a href="#permissions">Permissions</a><a href="#questions">Questions</a><a href="https://github.com/Bharathshiva24/dewbar/issues">Report a problem</a></nav>
-    <nav aria-label="Project"><b>Project</b><a href="https://github.com/Bharathshiva24/dewbar">Source code</a><a href="https://github.com/Bharathshiva24/dewbar/blob/main/LICENSE">MIT license</a><a href="https://open-meteo.com/">Weather by Open-Meteo</a></nav>
-  </div>
+    <nav aria-label="Project"><b>Project</b><a href="https://github.com/Bharathshiva24/dewbar">Source code</a><a href="https://github.com/Bharathshiva24/dewbar/blob/main/LICENSE">MIT license</a><a href="https://open-meteo.com/">Weather data</a></nav></div>
   <div class="word" aria-hidden="true">Dewbar</div>
-  <div class="base"><div class="in"><span>Made for macOS 13 and later</span><a href="#top">Back to top</a></div></div>
+  <div class="base"><span>Made for macOS 13 and later</span><a href="#top">Back to morning</a></div>
 </footer>
 
 <script>
 {
 const GLOW={wifi:[[36,96,230],[20,150,165]],battery:[[214,92,20],[190,130,28]],music:[[98,54,214],[30,130,58]],clock:[[226,104,82],[54,104,214]]};
-let FLAT=112,TXT=106;const SH=72,DEPTH=38,BAR=30,deep=p=>p==='clock'?104:DEPTH,FONT='"Inter",system-ui,sans-serif',INK=[11,11,12];
+let FLAT=112,TXT=106;const SH=72,DEPTH=38,BAR=30,deep=p=>p==='clock'?104:DEPTH,FONT='Inter,system-ui,sans-serif',INK=[38,48,84];
 const LINES={wifi:[['Home 5G',1],['340 Mbps down'],['·'],['48 Mbps up'],['·'],['Strong signal']],battery:[['3 h 10 min left',1],['Your browser is using the most CPU']]};
 const SONGS=[['Slow Sunday','Ama Wells',141],['Paper Boats','Nila Rao',188],['Late Tram','The Orchard Line',203]];
 const song={i:0,left:141,on:true},ART=SONGS.map((_,i)=>{const m=new Image(300,300);m.src=`assets/cover-${i+1}.svg`;return m}),id=k=>document.getElementById(k);
@@ -294,7 +264,7 @@ class Melt{
     const{c,D,S}=this,x=this.X.v,d=Math.max(0,this.Dp.v),solid=this.black?1:Math.min(1,d/16),half=FLAT+SH;
     c.setTransform(D*S,0,0,D*S,0,0);c.clearRect(0,0,this.W,this.H);
     if(this.black){c.fillStyle=rgba(INK,1);c.fillRect(0,0,this.W,BAR+.4)}
-    else{let g=c.createLinearGradient(0,0,0,BAR*1.8);g.addColorStop(0,'rgba(4,8,34,.5)');g.addColorStop(1,'rgba(4,8,34,0)');c.fillStyle=g;c.fillRect(0,0,this.W,BAR*1.8);
+    else{let g=c.createLinearGradient(0,0,0,BAR*1.8);g.addColorStop(0,'rgba(34,48,96,.55)');g.addColorStop(1,'rgba(34,48,96,0)');c.fillStyle=g;c.fillRect(0,0,this.W,BAR*1.8);
       if(d>.2){g=c.createLinearGradient(x-half-20,0,x+half+20,0);[[0,0],[.24,1],[.76,1],[1,0]].forEach(([p,a])=>g.addColorStop(p,rgba(INK,a*solid)));c.fillStyle=g;c.fillRect(x-half-20,0,half*2+40,BAR)}}
     if(d>.2){
       c.save();outline(c,x,BAR,d);c.clip();c.fillStyle=rgba(INK,solid);c.fillRect(x-half,BAR,half*2,d);
@@ -320,7 +290,7 @@ class Melt{
   day(c,x){const L=x-TXT,R=x+TXT,f=(w,z)=>c.font=`${w} ${z}px ${FONT}`,now=21;c.textBaseline='middle';let y=BAR+20;
     c.fillStyle='#ffd45e';c.beginPath();c.arc(L+8,y-2,5.5,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(L+7,y+4,4,0,7);c.arc(L+13,y+2,5,0,7);c.arc(L+17,y+5,3.2,0,7);c.fill();
     f(600,13);c.fillText('27°',L+27,y+1);f(400,13);c.fillStyle='rgba(255,255,255,.76)';c.fillText('Partly cloudy',L+54,y+1);c.textAlign='right';c.fillText('31° / 22°',R,y+1);c.textAlign='center';
-    ['M','T','W','T','F','S','S'].forEach((s,i)=>{const q=L+(i+.5)*TXT*2/7,on=i===0;f(500,9);c.fillStyle='rgba(255,255,255,.55)';c.fillText(s,q,BAR+42);if(on){c.fillStyle='#fff';c.beginPath();c.arc(q,BAR+58,9.5,0,7);c.fill()}f(on?600:400,12);c.fillStyle=on?'#0b0b0c':'#fff';c.fillText(now+i,q,BAR+58.5)});
+    ['M','T','W','T','F','S','S'].forEach((s,i)=>{const q=L+(i+.5)*TXT*2/7,on=i===0;f(500,9);c.fillStyle='rgba(255,255,255,.55)';c.fillText(s,q,BAR+42);if(on){c.fillStyle='#fff';c.beginPath();c.arc(q,BAR+58,9.5,0,7);c.fill()}f(on?600:400,12);c.fillStyle=on?'#26305a':'#fff';c.fillText(now+i,q,BAR+58.5)});
     c.textAlign='left';y=BAR+86;f(600,13);c.fillStyle='#fff';c.fillText('Design review',L+2,y);c.textAlign='right';f(400,13);c.fillStyle='rgba(255,255,255,.76)';c.fillText('in 25 min',R-2,y);c.textAlign='left'}
   art(c,x,y,m){c.save();c.beginPath();c.roundRect(x,y-11,22,22,4);c.clip();if(m.complete&&m.naturalWidth)c.drawImage(m,x,y-11,22,22);c.restore()}
 }
@@ -328,6 +298,7 @@ const all=[];
 
 /* the laptop */
 const POS={music:-258,battery:-218,wifi:-180,clock:-66},screen=document.getElementById('screen'),root=document.documentElement,hits={};
+const icons=(c,t)=>{for(const m in ICON)ICON[m](c,t.W+POS[m],BAR/2);const k=t.W-146;c.lineWidth=1.3;[-3.2,3.2].forEach((q,i)=>{c.beginPath();c.roundRect(k-7,BAR/2+q-2.6,14,5.2,2.6);c.stroke();c.beginPath();c.arc(k+(i?-4.2:4.2),BAR/2+q,1.7,0,7);c.fill()});c.textBaseline='middle';c.font=`500 13px ${FONT}`;c.fillText('Mon 21 Dec  10:04',t.W-122,BAR/2+.5)};
 const lap=new Melt(document.getElementById('demo'),{scale:w=>Math.min(1,Math.max(.66,w/1000)),at(m){return Math.min(this.W+POS[m],this.W-FLAT-16)},
   bar(c,t){for(const m in ICON)ICON[m](c,t.W+POS[m],BAR/2);const k=t.W-146;c.lineWidth=1.3;[-3.2,3.2].forEach((q,i)=>{c.beginPath();c.roundRect(k-7,BAR/2+q-2.6,14,5.2,2.6);c.stroke();c.beginPath();c.arc(k+(i?-4.2:4.2),BAR/2+q,1.7,0,7);c.fill()});c.textBaseline='middle';c.font=`500 13px ${FONT}`;c.fillText('Mon 21 Dec  10:04',t.W-122,BAR/2+.5);
     c.font=`600 13px ${FONT}`;c.fillText('Notes',18,BAR/2+.5);if(t.W>560){c.font=`400 13px ${FONT}`;['File','Edit','View'].forEach((s,i)=>c.fillText(s,70+i*40,BAR/2+.5))}},
@@ -340,12 +311,15 @@ lap.onsize();
 screen.addEventListener('pointermove',e=>{const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)/lap.S,y=(e.clientY-r.top)/lap.S;lap.over=y>BAR&&y<BAR+deep(lap.page)&&Math.abs(x-lap.X.v)<FLAT+30;if(mine&&!lap.over&&y>BAR&&e.pointerType==='mouse'&&!calm)pick(null)});
 screen.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){mine=false;auto=0;lap.over=false}});
 
+/* the MacBook shows the same strip, so the settings beside it have something to change */
+const mini=new Melt(id('mini'),{follow:true,scale:w=>Math.max(.5,w/760),at(m){return Math.min(this.W+POS[m],this.W-FLAT-16)},bar:icons});all.push(mini);
+
 /* the close-ups: the top edge of each card is the menu bar */
-document.querySelectorAll('.card canvas').forEach(cv=>{const m=cv.dataset.m,t=new Melt(cv,{black:true,scale:w=>Math.max(.86,Math.min(w/(m==='wifi'||m==='clock'?560:400),m==='wifi'?2.15:m==='clock'?1.9:1.6)),at(){return this.W/2},
+document.querySelectorAll('.tile canvas').forEach(cv=>{const m=cv.dataset.m,t=new Melt(cv,{black:true,scale:w=>Math.max(.86,Math.min(w/(m==='wifi'||m==='clock'?560:400),m==='wifi'?2.15:m==='clock'?1.9:1.6)),at(){return this.W/2},
   bar(c,t){if(ICON[m])ICON[m](c,t.W/2,BAR/2+1);else{c.font=`500 13px ${FONT}`;c.textBaseline='middle';c.textAlign='center';c.fillText('Mon 21 Dec  10:04',t.W/2,BAR/2+1);c.textAlign='left'}},m});all.push(t);
   cv.addEventListener('pointermove',e=>{t.over=e.offsetY/t.S>BAR&&e.offsetY/t.S<BAR+deep(t.page)});cv.addEventListener('pointerleave',()=>t.over=false)});
 
-document.getElementById('dock').innerHTML=[['#fff,#dfe5f2','<path d="M10 14h20M10 20h20M10 26h12" stroke="#2f66e8" stroke-width="2.600" stroke-linecap="round"/>'],['#5fd0ff,#1a66e8','<circle cx="20" cy="20" r="10" fill="none" stroke="#fff" stroke-width="2.400"/><path d="M24 16l-2.500 6-6 2.500 2.500-6z" fill="#fff"/>'],['#ffb25e,#f0563c','<rect x="10" y="12" width="20" height="17" rx="3" fill="#fff"/><path d="M10 17.500h20" stroke="#f0563c" stroke-width="2.200"/>'],['#9b7bff,#5a2fd0','<path d="M16 27V13l11-2v14" fill="none" stroke="#fff" stroke-width="2.400"/><circle cx="13.500" cy="27" r="3" fill="#fff"/><circle cx="24.500" cy="25" r="3" fill="#fff"/>'],['#62dd90,#169a52','<path d="M20 11c6 0 10.500 3.600 10.500 8.200S26 27.400 20 27.400c-1.300 0-2.600-.2-3.700-.5L11.500 29l1-4.300C10.600 23.300 9.500 21.400 9.500 19.200 9.500 14.600 14 11 20 11z" fill="#fff"/>'],['#3a3d47,#15161a','<path d="M12 14l6 6-6 6M21 27h8" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/>']]
+document.getElementById('dock').innerHTML=[['#fff,#dfe5f2','<path d="M10 14h20M10 20h20M10 26h12" stroke="#2f66e8" stroke-width="2.600" stroke-linecap="round"/>'],['#5fd0ff,#1a66e8','<circle cx="20" cy="20" r="10" fill="none" stroke="#fff" stroke-width="2.400"/><path d="M24 16l-2.500 6-6 2.500 2.500-6z" fill="#fff"/>'],['#ffb25e,#f0563c','<rect x="10" y="12" width="20" height="17" rx="3" fill="#fff"/><path d="M10 17.500h20" stroke="#f0563c" stroke-width="2.200"/>'],['#9b7bff,#5a2fd0','<path d="M16 27V13l11-2v14" fill="none" stroke="#fff" stroke-width="2.400"/><circle cx="13.500" cy="27" r="3" fill="#fff"/><circle cx="24.500" cy="25" r="3" fill="#fff"/>'],['#62dd90,#169a52','<path d="M20 11c6 0 10.500 3.600 10.500 8.200S26 27.400 20 27.400c-1.300 0-2.600-.2-3.700-.5L11.500 29l1-4.300C10.600 23.300 9.500 21.400 9.500 19.200 9.500 14.600 14 11 20 11z" fill="#fff"/>'],['#7f8fc4,#4a5a94','<path d="M12 14l6 6-6 6M21 27h8" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/>']]
  .map(([g,p],i)=>{const[a,b]=g.split(',');return`<svg viewBox="0 0 40 40"><defs><linearGradient id="d${i}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="40" height="40" fill="url(#d${i})"/>${p}</svg>`}).join('');
 
 const THEMES=[['Original'],['Ocean',[[20,110,220],[0,170,190]],'#8fd2ff','#7fb0ff','#8ff5e4'],['Sunset',[[230,70,90],[240,150,40]],'#ffb08f','#ff8fb0','#ffe08a'],['Meadow',[[20,140,90],[130,170,30]],'#a9eeb4','#7fe3cf','#f2f59a'],['Berry',[[190,40,130],[90,60,220]],'#ffb1dc','#c3a5ff','#ffc7b0']],ORIG=structuredClone(GLOW),VARS=['--a','--b','--c'],offed=new Set();
@@ -353,19 +327,24 @@ id('sw').innerHTML=THEMES.map((k,i)=>`<button aria-label="${k[0]}" title="${k[0]
 [...id('sw').children].forEach((b,i)=>b.onclick=()=>{const k=THEMES[i];for(const m in GLOW)GLOW[m]=k[1]||ORIG[m];VARS.forEach((v,j)=>k[1]?root.style.setProperty(v,k[j+2]):root.style.removeProperty(v));[...id('sw').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(calm)stills()});
 id('wide').oninput=e=>{FLAT=+e.target.value;TXT=FLAT-6;all.forEach(t=>t.size())};
 document.querySelectorAll('[data-t]').forEach(b=>b.onchange=()=>{b.checked?offed.delete(b.dataset.t):offed.add(b.dataset.t);if(offed.has(lap.hover))pick(null)});
-const stills=()=>all.forEach(t=>t.still(t.m||root.dataset.m));
+const stills=()=>all.forEach(t=>t.still(t.m||(t.follow?'clock':root.dataset.m)));
 if(calm)stills();
-else{const ORDER=['wifi','clock','music','battery'];let last=0;
+else{const ORDER=['wifi','clock','music','battery'];let last=0,show=0;const TOUR=['clock','wifi','music','battery'];
   requestAnimationFrame(function loop(now){const dt=Math.min(1/30,(now-last)/1000);last=now;
     if(song.on){song.left-=dt;if(song.left<1)skip(1)}
     if(!mine&&lap.seen){auto+=dt;const m=auto%8>7.3?null:ORDER[Math.floor(auto/8)%4];if(m!==lap.hover)pick(m)}
-    for(const t of all){if(t.m)t.hover=t.seen?t.m:null;if(t.seen||t.Dp.v>.3||!t.drawn){t.step(dt);t.draw();t.drawn=true}}
+    for(const t of all){if(t.m)t.hover=t.seen?t.m:null;if(t.follow&&t.seen){show+=dt;const on=TOUR.filter(m=>!offed.has(m));t.hover=on.length?on[Math.floor(show/5)%on.length]:null}if(t.seen||t.Dp.v>.3||!t.drawn){t.step(dt);t.draw();t.drawn=true}}
     requestAnimationFrame(loop)})}
 document.fonts?.ready.then(()=>{if(calm)stills()});
 
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const code=b.previousElementSibling;
-  try{await navigator.clipboard.writeText(code.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(code);b.textContent='Selected'}
-  setTimeout(()=>b.textContent='Copy',1800)});
+/* morning to evening, by how far down the page you are */
+const sky=['day','golden','evening'].map(n=>document.querySelector('.sky .'+n)),veil=document.querySelector('.veil'),top_=document.querySelector('.top');
+const light=()=>{const y=scrollY,h=innerHeight,p=y/Math.max(1,root.scrollHeight-h)*3.15;sky.forEach((e,i)=>e.style.opacity=Math.min(1,Math.max(0,p-i)));veil.style.opacity=Math.min(1,Math.max(0,(y-h*.35)/(h*.6)));top_.classList.toggle('on',y>40)};
+addEventListener('scroll',light,{passive:true});addEventListener('resize',light);light();
+
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const code=document.getElementById(b.dataset.copy),old=b.dataset.old||=b.textContent;
+  try{await navigator.clipboard.writeText(code.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(code);b.textContent='Selected, now copy'}
+  setTimeout(()=>b.textContent=old,1800)});
 }
 </script>
 </body>
