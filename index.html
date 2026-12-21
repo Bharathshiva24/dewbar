@@ -49,13 +49,14 @@ h2{font-size:clamp(35px,4.7vw,66px);line-height:1.04}h3{font-family:var(--displa
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:13px;font-weight:500;text-decoration:none;white-space:nowrap}
 .pe{background:linear-gradient(#fff8f0,var(--peach));color:var(--navy);box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(190,110,60,.55),0 10px 26px rgba(60,50,110,.22)}.pe:hover{background:linear-gradient(#fff,#ffdfc6)}
 .gl{border:1px solid rgba(255,255,255,.5);background:var(--pill);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.gl:hover{background:rgba(62,80,140,.68)}
-.sky,.veil{position:fixed;inset:0;z-index:-2;pointer-events:none}.sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}.sky img+img{opacity:0}.sky img:not([src]){display:none}
+.sky,.veil{position:fixed;inset:0;z-index:-2;pointer-events:none}.sky{overflow:hidden}.ly{position:absolute;inset:-2% -3% -4%;will-change:transform}.ly.s1{inset:-2% -3% -15%;-webkit-mask:url(assets/mask-land.webp) 50% 100%/cover;mask:url(assets/mask-land.webp) 50% 100%/cover}.ly.s2{inset:-2% -4% -27%;-webkit-mask:url(assets/mask-fore.webp) 50% 100%/cover;mask:url(assets/mask-fore.webp) 50% 100%/cover}
+.ly img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}.ly img+img{opacity:0}.ly img:not([src]){display:none}
 .veil{z-index:-1;opacity:0;background:var(--veil);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><img alt=""><img alt=""><img alt=""><img alt=""></div><div class="veil"></div>
+<div class="sky" aria-hidden="true"><div class="ly s0"><img alt=""><img alt=""><img alt=""><img alt=""></div><div class="ly s1"><img alt=""><img alt=""><img alt=""><img alt=""></div><div class="ly s2"><img alt=""><img alt=""><img alt=""><img alt=""></div></div><div class="veil"></div>
 
 <style>
 .top{position:sticky;top:12px;z-index:20;margin:12px auto 0;width:min(1240px,100% - 24px);display:flex;align-items:center;gap:20px;padding:9px 10px 9px 13px;border-radius:18px;border:1px solid transparent;transition:background .35s,border-color .35s,box-shadow .35s}
@@ -68,7 +69,7 @@ h1{font-size:clamp(50px,8vw,118px);line-height:.98;margin-top:20px}h1 span{displ
 .hero .lede{font-size:clamp(18px,1.6vw,21px);max-width:32em;margin:24px auto 0;text-shadow:0 1px 16px rgba(38,48,100,.5);text-wrap:balance}
 .act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
 .line{display:block;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:18px auto 0;overflow-wrap:anywhere;width:fit-content;max-width:100%;padding:11px 20px;border-radius:13px;background:var(--pill);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.screen{position:relative;width:min(1180px,100% - 24px);margin:clamp(40px,5vw,70px) auto 0;height:clamp(430px,50vw,640px);overflow:hidden;container-type:inline-size;text-align:left;border-radius:26px;background:linear-gradient(160deg,rgba(120,146,206,.34),rgba(66,86,146,.34))}
+.hero>.in{position:relative;z-index:0;will-change:transform}.screen{z-index:1;position:relative;width:min(1180px,100% - 24px);margin:clamp(40px,5vw,70px) auto 0;height:clamp(430px,50vw,640px);overflow:hidden;container-type:inline-size;text-align:left;border-radius:26px;background:linear-gradient(160deg,rgba(120,146,206,.34),rgba(66,86,146,.34))}
 .screen::before{content:"";position:absolute;inset:-30%;background:radial-gradient(32% 40% at 74% 24%,var(--a),transparent 70%),radial-gradient(30% 40% at 24% 72%,var(--b),transparent 70%),radial-gradient(28% 36% at 80% 82%,var(--c),transparent 70%);opacity:.42;animation:drift 24s ease-in-out infinite alternate}
 @keyframes drift{to{transform:rotate(16deg) scale(1.12) translate(-3%,3%)}}
 .screen canvas,.scr canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.hit{position:absolute;top:0;padding:0;z-index:4}
@@ -138,7 +139,7 @@ h1{font-size:clamp(50px,8vw,118px);line-height:.98;margin-top:20px}h1 span{displ
 
 <style>
 .yours{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;padding:clamp(20px,3vw,44px);padding-bottom:0;overflow:hidden}
-.mac{position:relative;aspect-ratio:4600/3380;overflow:hidden;margin-left:-4%;align-self:end}.mac>img{position:absolute;top:0;left:0;width:100%;height:auto;z-index:2;pointer-events:none}
+.mac{position:relative;aspect-ratio:4600/3380;overflow:hidden;margin-left:-4%;margin-bottom:-36px;align-self:end}.mac>img{position:absolute;top:0;left:0;width:100%;height:auto;z-index:2;pointer-events:none}
 .scr{position:absolute;left:13.3%;top:1.2%;width:74.7%;height:64.2%;overflow:hidden;background:var(--shot) 50% 70%/cover;border-radius:2.2% 2.2% 0 0/3.4%}.scr canvas{z-index:1}
 .set{border-radius:18px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.36);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 20px 50px rgba(34,44,96,.2);margin-bottom:clamp(20px,3vw,44px)}
 .set header{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;padding:14px 18px;font-weight:600;text-align:center}.set header span{display:flex;gap:7px}.set header .nm{justify-content:center;align-items:center}.set header i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.55)}
@@ -219,7 +220,7 @@ h1{font-size:clamp(50px,8vw,118px);line-height:.98;margin-top:20px}h1 span{displ
 .foot{width:min(1240px,100% - 24px);margin:clamp(30px,5vw,70px) auto 12px;padding:clamp(28px,4vw,60px) clamp(22px,4vw,60px) 0;overflow:hidden;border-radius:30px}
 .ft{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,.7fr));gap:40px clamp(20px,3vw,50px)}.ft h2{max-width:8em;font-size:clamp(34px,3.9vw,54px);margin-bottom:24px}.ft .act{justify-content:flex-start;margin:0}
 .ft b{letter-spacing:-.02em;font:500 19px/1.3 var(--display);display:block;margin-bottom:8px}.ft nav a{display:block;padding:7px 0;text-decoration:none;color:var(--soft)}.ft nav a:hover,.base a:hover{color:var(--peach)}
-.word{font:600 clamp(70px,21.5vw,308px)/.86 var(--display);letter-spacing:-.055em;padding-right:.055em;text-align:center;margin:clamp(36px,5vw,70px) 0 0;background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,211,176,.30));-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:.06em;user-select:none}
+.foot .ft{position:relative;z-index:1}.word{will-change:transform;font:600 clamp(70px,21.5vw,308px)/.86 var(--display);letter-spacing:-.055em;padding-right:.055em;text-align:center;margin:clamp(36px,5vw,70px) 0 0;background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,211,176,.30));-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:.06em;user-select:none}
 .base{display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:space-between;padding:20px 0;border-top:1px solid var(--line);color:var(--soft);font-size:15.5px}
 @media(max-width:980px){.ft{grid-template-columns:repeat(3,minmax(0,1fr))}.ft>div{grid-column:1/-1}}@media(max-width:520px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -356,10 +357,32 @@ else{const ORDER=['wifi','clock','music','battery'];let last=0,show=0;const TOUR
 document.fonts?.ready.then(()=>{if(calm)stills()});
 
 /* morning to evening, by how far down the page you are */
-const SKY={dark:['dusk','night','dawn'],light:['morning','day','golden','evening']},sky=[...document.querySelectorAll('.sky img')],veil=document.querySelector('.veil'),top_=document.querySelector('.top'),flip=id('look');
-const light=()=>{const y=scrollY,h=innerHeight,n=SKY[root.dataset.look].length,p=y/Math.max(1,root.scrollHeight-h)*(n-.85);sky.forEach((e,i)=>e.style.opacity=i?Math.min(1,Math.max(0,p-i+1)):1);veil.style.opacity=Math.min(1,Math.max(0,(y-h*.35)/(h*.6)));top_.classList.toggle('on',y>40)};
-const dress=()=>{const k=root.dataset.look;sky.forEach((e,i)=>SKY[k][i]?e.src=`assets/${SKY[k][i]}.webp`:e.removeAttribute('src'));flip.setAttribute('aria-label',k==='dark'?'Switch to light mode':'Switch to dark mode');light()};
+const SKY={dark:['dusk','night','dawn'],light:['morning','day','golden','evening']},lys=[...document.querySelectorAll('.ly')],sky=lys.map(l=>[...l.children]),veil=document.querySelector('.veil'),top_=document.querySelector('.top'),flip=id('look');
+const light=()=>{const y=scrollY,h=innerHeight,n=SKY[root.dataset.look].length,p=y/Math.max(1,root.scrollHeight-h)*(n-.85);
+  sky.forEach(g=>g.forEach((e,i)=>{const v=i?Math.min(1,Math.max(0,p-i+1)):1,hid=v===0||(i<n-1&&p-i>=1);e.style.opacity=v;e.style.visibility=hid?'hidden':''}));
+  veil.style.opacity=Math.min(1,Math.max(0,(y-h*.35)/(h*.6)));top_.classList.toggle('on',y>40)};
+const dress=()=>{const k=root.dataset.look;sky.forEach((g,d)=>g.forEach((e,i)=>SKY[k][i]?e.src=`assets/${d?'':'sky-'}${SKY[k][i]}.webp`:e.removeAttribute('src')));flip.setAttribute('aria-label',k==='dark'?'Switch to light mode':'Switch to dark mode');light()};
 flip.onclick=()=>{root.dataset.look=root.dataset.look==='dark'?'light':'dark';try{localStorage.setItem('dewbar-look',root.dataset.look)}catch{}dress()};dress();
+
+/* parallax: nearer things move further, with the scroll and a little with the pointer */
+if(!calm){
+  const $=s=>[...document.querySelectorAll(s)],intro=$('.hero>.in')[0],word=$('.word')[0],far=[[.10,5],[.62,12],[1,26]];
+  const near=[['.hd',-.07],['.mac',-.05],['.set',.04]].flatMap(([s,k])=>$(s).map(e=>({e,k,v:0,mid:0}))),win=[['.win',-9,-.05],['.play',-20,-.13],['.dock',-13,-.03]].flatMap(([s,m,k])=>$(s).map(e=>({e,m,k})));
+  let mx=0,my=0,tx=0,ty=0,Y=scrollY,was='';
+  const measure=()=>near.forEach(n=>{const b=n.e.getBoundingClientRect();n.mid=b.top+scrollY-n.v+b.height/2});
+  new ResizeObserver(measure).observe(document.body);
+  if(matchMedia('(pointer:fine)').matches){addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1},{passive:true});document.addEventListener('pointerleave',()=>tx=ty=0)}
+  const px=(x,y)=>`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+  requestAnimationFrame(function move(){
+    requestAnimationFrame(move);Y+=(scrollY-Y)*.16;mx+=(tx-mx)*.06;my+=(ty-my)*.06;
+    const now=Y.toFixed(1)+mx.toFixed(3)+my.toFixed(3);if(now===was)return;was=now;
+    const h=innerHeight,rise=1-Math.exp(-Y/(h*1.5)),small=innerWidth<860?.4:1;
+    /* each layer is taller than the window by this much, so it can climb without showing its end */
+    [.03,.14,.26].forEach((room,i)=>{lys[i].style.transform=px(-mx*far[i][1],-rise*room*h*.94-my*far[i][1]*.35*(1-rise))});
+    if(Y<h*1.6){intro.style.transform=px(0,Y*.30*small);intro.style.opacity=Math.max(0,1-Y/(h*.72));win.forEach(w=>w.e.style.translate=`${(-mx*w.m).toFixed(1)}px ${((Y-h*.45)*w.k*small-my*w.m*.5).toFixed(1)}px`)}
+    if(word)word.style.transform=px(0,-Math.min(46,Math.max(0,root.scrollHeight-h-Y)*.13)*small);
+    near.forEach(n=>{const d=Y+h/2-n.mid;if(Math.abs(d)<h*1.3){n.v=Math.max(-34,Math.min(34,-d*n.k*small));n.e.style.transform=px(0,n.v)}})});
+}
 addEventListener('scroll',light,{passive:true});addEventListener('resize',light);
 
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const code=document.getElementById(b.dataset.copy),old=b.dataset.old||=b.textContent;
