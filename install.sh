@@ -43,13 +43,23 @@ fi
 echo "  Building (about a minute)..."
 NEW="$TMP/Dewbar.app"
 mkdir -p "$NEW/Contents/MacOS"
-if ! xcrun swiftc -O -swift-version 5 "$TMP/main.swift" -o "$NEW/Contents/MacOS/Dewbar" >"$TMP/build.log" 2>&1; then
-  cp "$TMP/build.log" "$HOME/dewbar-build.log"
+LOG="$HOME/Library/Logs/Dewbar-build.log"
+mkdir -p "$HOME/Library/Logs"
+OLDER=""
+build() { xcrun swiftc -O -swift-version 5 "$1" -o "$NEW/Contents/MacOS/Dewbar" >"$2" 2>&1; }
+if ! build "$TMP/main.swift" "$LOG"; then
   echo ""
-  echo "  The build failed. Please share these lines:"
-  grep "error:" "$TMP/build.log" | head -15 | sed 's/^/    /' || true
-  echo "  Full log: ~/dewbar-build.log"
-  exit 1
+  echo "  Version 1.3 did not build on this Mac:"
+  grep "error:" "$LOG" | head -8 | sed 's/^/    /' || true
+  echo "  (Everything is in ~/Library/Logs/Dewbar-build.log)"
+  echo ""
+  echo "  Installing version 1.2 instead..."
+  OLDER="1.2"
+  curl -fsSL "https://raw.githubusercontent.com/Bharathshiva24/dewbar/3890bc83a35fdd1bf19ea867483dfadd9434b625/main.swift" -o "$TMP/older.swift"
+  if ! build "$TMP/older.swift" "$TMP/older.log"; then
+    echo "  That did not build either. Please share the file above."
+    exit 1
+  fi
 fi
 
 # App icon, in the sizes macOS wants.
@@ -84,6 +94,8 @@ cat > "$NEW/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
+if [ -n "$OLDER" ]; then plutil -replace CFBundleShortVersionString -string "$OLDER" "$NEW/Contents/Info.plist"; fi
+
 # Local signature, so macOS can remember the permissions you give it.
 codesign --force --sign - "$NEW"
 
@@ -93,14 +105,20 @@ sleep 1
 mkdir -p "$HOME/Applications"
 rm -rf "$APP"
 mv "$NEW" "$APP"
+# macOS ties the Accessibility permission to one exact build. Clear Dewbar's old entry, so you
+# are asked again instead of seeing a switch that is on but does nothing. This only removes access.
+tccutil reset Accessibility app.dewbar >/dev/null || true
 open "$APP"
 sleep 2
 
 if pgrep -x Dewbar >/dev/null; then
-  echo "  Done. Dewbar is running."
-  echo "  Its window is open. Allow Dewbar under Accessibility, then hover the Wi-Fi,"
-  echo "  battery, play or clock icon in your menu bar. If Dewbar is already in that list,"
-  echo "  switch it off and on again."
+  if [ -n "$OLDER" ]; then
+    echo "  Done. Dewbar $OLDER is running."
+  else
+    echo "  Done. Dewbar 1.3 is running and its window is open."
+  fi
+  echo "  Last step: switch Dewbar on under Accessibility in System Settings."
+  echo "  Then hover the Wi-Fi, battery, play or clock icon in your menu bar."
   echo ""
 else
   echo "  Dewbar was built but did not stay open. To see why, run:"

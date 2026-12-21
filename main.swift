@@ -1744,7 +1744,7 @@ struct SettingsView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Allow Dewbar under Accessibility").fontWeight(.semibold)
-                    Text("It needs this to find the icons in your menu bar. If Dewbar is already in the list, switch it off and on again.")
+                    Text("It needs this to find the icons in your menu bar. After an update it needs switching on again.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }

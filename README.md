@@ -36,7 +36,7 @@ If the Now Playing icon is missing, set it to always show in System Settings, un
 
 No account and no tracking. Dewbar goes online only for the weather (your position rounded to about 10 km goes to [Open-Meteo](https://open-meteo.com/)) and for the cover of the Spotify song or YouTube video you're playing. Notes for troubleshooting are in `~/Library/Logs/Dewbar.log`.
 
-After an update, switch Dewbar off and on again under Accessibility if hovering stops working.
+After an update, switch Dewbar on again under Accessibility.
 
 ## Remove
 
