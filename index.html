@@ -1,28 +1,29 @@
 <!DOCTYPE html>
-<html lang="en" data-m="wifi">
+<html lang="en" data-m="wifi" data-look="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dewbar</title>
-<meta name="claude:search" content="Product website for Dewbar, a free macOS menu bar app, in a frosted glass style over a painted meadow that moves from morning to evening as you scroll. A glass Mac screen runs a live demo: hover Wi-Fi, battery, the play icon or the clock and the menu bar melts into an info strip. Has features, a comparison, a customize panel, install command, permissions and questions.">
+<meta name="claude:search" content="Product website for Dewbar, a free macOS menu bar app, in a frosted glass style over a painted meadow at night, from dusk to first light as you scroll, with a light mode. A glass Mac screen runs a live demo: hover Wi-Fi, battery, the play icon or the clock and the menu bar melts into an info strip. Has features, a comparison, a customize panel, install command, permissions and questions.">
 <meta name="description" content="Dewbar turns the icons at the top of your Mac into live answers. Hover Wi-Fi, battery, music or the clock. Free and open source.">
-<link rel="canonical" href="https://dewbar-fawn.vercel.app/">
+<link rel="canonical" href="https://dew-bar.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dewbar">
-<meta property="og:url" content="https://dewbar-fawn.vercel.app/">
+<meta property="og:url" content="https://dew-bar.vercel.app/">
 <meta property="og:title" content="Dewbar: live answers in your Mac’s menu bar">
 <meta property="og:description" content="Hover Wi-Fi, battery, music or the clock, read, move away. Free and open source.">
-<meta property="og:image" content="https://dewbar-fawn.vercel.app/assets/og.jpg">
+<meta property="og:image" content="https://dew-bar.vercel.app/assets/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A Mac menu bar melting into a strip with weather and calendar, over a painted meadow at sunrise">
+<meta property="og:image:alt" content="A Mac menu bar melting into a strip with weather and calendar, over a painted meadow at dusk">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Dewbar: live answers in your Mac’s menu bar">
 <meta name="twitter:description" content="Hover Wi-Fi, battery, music or the clock, read, move away. Free and open source.">
-<meta name="twitter:image" content="https://dewbar-fawn.vercel.app/assets/og.jpg">
+<meta name="twitter:image" content="https://dew-bar.vercel.app/assets/og.jpg">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/touch.png">
+<script>try{if(localStorage.getItem("dewbar-look")==="light")document.documentElement.dataset.look="light"}catch{}</script>
 <link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Geist";src:url(assets/display.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -31,41 +32,42 @@
 @property --a{syntax:'<color>';inherits:true;initial-value:#7fb8ff}
 @property --b{syntax:'<color>';inherits:true;initial-value:#a99bff}
 @property --c{syntax:'<color>';inherits:true;initial-value:#7be3d0}
-:root{color-scheme:light;--cream:#fffaf2;--soft:rgba(255,250,242,.80);--navy:#26305a;--peach:#ffd3b0;--line:rgba(255,255,255,.24);--pad:clamp(16px,3.5vw,48px);--display:"Geist",Inter,system-ui,sans-serif;transition:--a 1.2s,--b 1.2s,--c 1.2s}
+:root{color-scheme:dark;--cream:#fffaf2;--soft:rgba(255,250,242,.80);--navy:#26305a;--peach:#ffd3b0;--g1:rgba(70,88,150,.38);--g2:rgba(34,44,90,.52);--line:rgba(196,208,255,.19);--edge:rgba(214,224,255,.30);--bar:rgba(42,54,104,.60);--veil:rgba(24,33,76,.34);--pill:rgba(44,56,108,.62);--page:#202b5c;--shot:url(assets/dusk.webp);--pad:clamp(16px,3.5vw,48px);--display:"Geist",Inter,system-ui,sans-serif;transition:--a 1.2s,--b 1.2s,--c 1.2s}
 :root,[data-m=wifi]{--a:#7fb8ff;--b:#a99bff;--c:#7be3d0}[data-m=music]{--a:#b79bff;--b:#ff9fd0;--c:#8fe6b0}[data-m=battery]{--a:#ffbd6b;--b:#ff8f78;--c:#ffe58a}[data-m=clock]{--a:#ff9f88;--b:#7fa6ff;--c:#ffd58a}
+[data-look=light]{color-scheme:light;--g1:rgba(92,116,176,.50);--g2:rgba(58,76,132,.46);--line:rgba(255,255,255,.24);--edge:rgba(255,255,255,.42);--bar:rgba(82,104,166,.48);--veil:rgba(66,84,146,.26);--pill:rgba(62,80,140,.50);--page:#6f93d2;--shot:url(assets/golden.webp)}
 *{box-sizing:border-box;min-width:0;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:100px;background:#6f93d2}
+html{scroll-behavior:smooth;scroll-padding-top:100px;background:var(--page)}
 body{color:var(--cream);font:400 17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none;transition:color .2s}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 .in{max-width:1240px;margin:auto;padding-inline:var(--pad)}
 h1,h2{font-family:var(--display);font-weight:500;letter-spacing:-.04em;text-wrap:balance;text-shadow:0 2px 30px rgba(38,48,100,.35)}
 h2{font-size:clamp(35px,4.7vw,66px);line-height:1.04}h3{font-family:var(--display);font-weight:500;font-size:clamp(24px,2.1vw,30px);line-height:1.14;letter-spacing:-.025em}
 .sec{padding-block:clamp(70px,9vw,130px)}.hd{text-align:center;max-width:800px;margin:0 auto clamp(34px,4.5vw,60px)}.hd p{margin-top:16px;font-size:19px;text-shadow:0 1px 14px rgba(38,48,100,.45)}
 /* the one glass recipe */
-.g{background:linear-gradient(155deg,rgba(92,116,176,.50),rgba(58,76,132,.46));border:1px solid var(--line);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 30px rgba(255,255,255,.05),0 24px 60px rgba(34,44,96,.20);backdrop-filter:blur(28px) saturate(1.35);-webkit-backdrop-filter:blur(28px) saturate(1.35)}
+.g{background:linear-gradient(155deg,var(--g1),var(--g2));border:1px solid var(--line);border-radius:24px;box-shadow:inset 0 1px 0 var(--edge),inset 0 0 30px rgba(255,255,255,.05),0 24px 60px rgba(34,44,96,.20);backdrop-filter:blur(28px) saturate(1.35);-webkit-backdrop-filter:blur(28px) saturate(1.35)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:13px;font-weight:500;text-decoration:none;white-space:nowrap}
 .pe{background:linear-gradient(#fff8f0,var(--peach));color:var(--navy);box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(190,110,60,.55),0 10px 26px rgba(60,50,110,.22)}.pe:hover{background:linear-gradient(#fff,#ffdfc6)}
-.gl{border:1px solid rgba(255,255,255,.5);background:rgba(62,80,140,.46);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.gl:hover{background:rgba(62,80,140,.68)}
-.sky,.veil{position:fixed;inset:0;z-index:-2;pointer-events:none}.sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}.sky img+img{opacity:0}
-.veil{z-index:-1;opacity:0;background:rgba(66,84,146,.26);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.gl{border:1px solid rgba(255,255,255,.5);background:var(--pill);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.gl:hover{background:rgba(62,80,140,.68)}
+.sky,.veil{position:fixed;inset:0;z-index:-2;pointer-events:none}.sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}.sky img+img{opacity:0}.sky img:not([src]){display:none}
+.veil{z-index:-1;opacity:0;background:var(--veil);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><img src="assets/morning.webp" alt=""><img class="day" src="assets/day.webp" alt=""><img class="golden" src="assets/golden.webp" alt=""><img class="evening" src="assets/evening.webp" alt=""></div><div class="veil"></div>
+<div class="sky" aria-hidden="true"><img alt=""><img alt=""><img alt=""><img alt=""></div><div class="veil"></div>
 
 <style>
 .top{position:sticky;top:12px;z-index:20;margin:12px auto 0;width:min(1240px,100% - 24px);display:flex;align-items:center;gap:20px;padding:9px 10px 9px 13px;border-radius:18px;border:1px solid transparent;transition:background .35s,border-color .35s,box-shadow .35s}
-.top.on{background:rgba(82,104,166,.48);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 36px rgba(34,44,96,.2);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}
+.top.on{background:var(--bar);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 36px rgba(34,44,96,.2);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}
 .logo{display:flex;align-items:center;gap:9px;font:600 23px/1 var(--display);letter-spacing:-.03em;text-decoration:none;flex:1}.logo img{width:34px;height:34px;display:block}
-.top nav{display:flex;gap:30px}.top nav a{text-decoration:none;padding:10px 0}.top nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}.top .r{flex:1;display:flex;justify-content:flex-end}.top .btn{min-height:44px;padding:0 20px;border-radius:11px}
+.top nav{display:flex;gap:30px}.top nav a{text-decoration:none;padding:10px 0}.top nav a:hover{color:var(--peach)}.top .r{flex:1;display:flex;justify-content:flex-end}.look{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;margin-right:8px;border:1px solid var(--line);background:rgba(255,255,255,.08)}.look:hover{background:rgba(255,255,255,.2)}.look svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}[data-look=dark] .mo,[data-look=light] .su{display:none}.top .btn{min-height:44px;padding:0 20px;border-radius:11px}
 .hero{text-align:center;padding-top:clamp(40px,6.2vw,92px)}
-.new{display:inline-flex;gap:12px;align-items:center;text-decoration:none;font-size:16px}.new b{color:var(--peach);font-weight:500;padding-right:12px;border-right:1px solid rgba(255,255,255,.4)}.new:hover span{text-decoration:underline;text-underline-offset:5px}
+.new{display:inline-flex;gap:12px;align-items:center;text-decoration:none;font-size:16px}.new b{color:var(--peach);font-weight:500;padding-right:12px;border-right:1px solid rgba(255,255,255,.4)}.new:hover span{color:var(--peach)}
 h1{font-size:clamp(50px,8vw,118px);line-height:.98;margin-top:20px}h1 span{display:block}
 .hero .lede{font-size:clamp(18px,1.6vw,21px);max-width:32em;margin:24px auto 0;text-shadow:0 1px 16px rgba(38,48,100,.5);text-wrap:balance}
 .act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
-.line{display:block;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:18px auto 0;overflow-wrap:anywhere;width:fit-content;max-width:100%;padding:11px 20px;border-radius:13px;background:rgba(62,80,140,.52);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.line{display:block;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:18px auto 0;overflow-wrap:anywhere;width:fit-content;max-width:100%;padding:11px 20px;border-radius:13px;background:var(--pill);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .screen{position:relative;width:min(1180px,100% - 24px);margin:clamp(40px,5vw,70px) auto 0;height:clamp(430px,50vw,640px);overflow:hidden;container-type:inline-size;text-align:left;border-radius:26px;background:linear-gradient(160deg,rgba(120,146,206,.34),rgba(66,86,146,.34))}
 .screen::before{content:"";position:absolute;inset:-30%;background:radial-gradient(32% 40% at 74% 24%,var(--a),transparent 70%),radial-gradient(30% 40% at 24% 72%,var(--b),transparent 70%),radial-gradient(28% 36% at 80% 82%,var(--c),transparent 70%);opacity:.42;animation:drift 24s ease-in-out infinite alternate}
 @keyframes drift{to{transform:rotate(16deg) scale(1.12) translate(-3%,3%)}}
@@ -79,7 +81,7 @@ h1{font-size:clamp(50px,8vw,118px);line-height:.98;margin-top:20px}h1 span{displ
 @media(max-width:860px){.top nav{display:none}.play{display:none}.win{width:auto;right:4.6%}}
 @media(max-width:560px){.win{grid-template-columns:1fr;top:84px}.side{display:none}.dock svg{width:36px;height:36px}}
 </style>
-<header class="top"><a class="logo" href="#top"><img src="assets/icon.webp" alt="" width="34" height="34">Dewbar</a><nav><a href="#features">Features</a><a href="#customize">Customize</a><a href="#install">Install</a><a href="#questions">Questions</a></nav><div class="r"><a class="btn pe" href="https://github.com/Bharathshiva24/dewbar">GitHub</a></div></header>
+<header class="top"><a class="logo" href="#top"><img src="assets/icon.webp" alt="" width="34" height="34">Dewbar</a><nav><a href="#features">Features</a><a href="#customize">Customize</a><a href="#install">Install</a><a href="#questions">Questions</a></nav><div class="r"><button class="look" id="look" aria-label="Switch to light mode"><svg class="su" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.5v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M5.300 18.700L7 17M17 7l1.700-1.700"/></svg><svg class="mo" viewBox="0 0 24 24"><path d="M20 14.500A8.300 8.300 0 0 1 9.500 4 8.300 8.300 0 1 0 20 14.5z"/></svg></button><a class="btn pe" href="https://github.com/Bharathshiva24/dewbar">GitHub</a></div></header>
 <section class="hero" id="top">
   <div class="in">
     <a class="new" href="#clock"><b>New</b><span>Weather and calendar, behind your clock</span></a>
@@ -137,7 +139,7 @@ h1{font-size:clamp(50px,8vw,118px);line-height:.98;margin-top:20px}h1 span{displ
 <style>
 .yours{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;padding:clamp(20px,3vw,44px);padding-bottom:0;overflow:hidden}
 .mac{position:relative;aspect-ratio:4600/3380;overflow:hidden;margin-left:-4%;align-self:end}.mac>img{position:absolute;top:0;left:0;width:100%;height:auto;z-index:2;pointer-events:none}
-.scr{position:absolute;left:13.3%;top:1.2%;width:74.7%;height:64.2%;overflow:hidden;background:url(assets/golden.webp) 50% 70%/cover;border-radius:2.2% 2.2% 0 0/3.4%}.scr canvas{z-index:1}
+.scr{position:absolute;left:13.3%;top:1.2%;width:74.7%;height:64.2%;overflow:hidden;background:var(--shot) 50% 70%/cover;border-radius:2.2% 2.2% 0 0/3.4%}.scr canvas{z-index:1}
 .set{border-radius:18px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.36);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 20px 50px rgba(34,44,96,.2);margin-bottom:clamp(20px,3vw,44px)}
 .set header{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;padding:14px 18px;font-weight:600;text-align:center}.set header span{display:flex;gap:7px}.set header .nm{justify-content:center;align-items:center}.set header i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.55)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 18px;border-top:1px solid rgba(255,255,255,.2);min-height:58px}
@@ -216,7 +218,7 @@ h1{font-size:clamp(50px,8vw,118px);line-height:.98;margin-top:20px}h1 span{displ
 <style>
 .foot{width:min(1240px,100% - 24px);margin:clamp(30px,5vw,70px) auto 12px;padding:clamp(28px,4vw,60px) clamp(22px,4vw,60px) 0;overflow:hidden;border-radius:30px}
 .ft{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,.7fr));gap:40px clamp(20px,3vw,50px)}.ft h2{max-width:8em;font-size:clamp(34px,3.9vw,54px);margin-bottom:24px}.ft .act{justify-content:flex-start;margin:0}
-.ft b{letter-spacing:-.02em;font:500 19px/1.3 var(--display);display:block;margin-bottom:8px}.ft nav a{display:block;padding:7px 0;text-decoration:none;color:var(--soft)}.ft nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
+.ft b{letter-spacing:-.02em;font:500 19px/1.3 var(--display);display:block;margin-bottom:8px}.ft nav a{display:block;padding:7px 0;text-decoration:none;color:var(--soft)}.ft nav a:hover,.base a:hover{color:var(--peach)}
 .word{font:600 clamp(70px,21.5vw,308px)/.86 var(--display);letter-spacing:-.055em;padding-right:.055em;text-align:center;margin:clamp(36px,5vw,70px) 0 0;background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,211,176,.30));-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:.06em;user-select:none}
 .base{display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:space-between;padding:20px 0;border-top:1px solid var(--line);color:var(--soft);font-size:15.5px}
 @media(max-width:980px){.ft{grid-template-columns:repeat(3,minmax(0,1fr))}.ft>div{grid-column:1/-1}}@media(max-width:520px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -227,7 +229,7 @@ h1{font-size:clamp(50px,8vw,118px);line-height:.98;margin-top:20px}h1 span{displ
     <nav aria-label="Help"><b>Help</b><a href="#permissions">Permissions</a><a href="#questions">Questions</a><a href="https://github.com/Bharathshiva24/dewbar/issues">Report a problem</a></nav>
     <nav aria-label="Project"><b>Project</b><a href="https://github.com/Bharathshiva24/dewbar">Source code</a><a href="https://github.com/Bharathshiva24/dewbar/blob/main/LICENSE">MIT license</a><a href="https://open-meteo.com/">Weather data</a></nav></div>
   <div class="word" aria-hidden="true">Dewbar</div>
-  <div class="base"><span>Made for macOS 13 and later</span><a href="#top">Back to morning</a></div>
+  <div class="base"><span>Made for macOS 13 and later</span><a href="#top">Back to top</a></div>
 </footer>
 
 <script>
@@ -354,9 +356,11 @@ else{const ORDER=['wifi','clock','music','battery'];let last=0,show=0;const TOUR
 document.fonts?.ready.then(()=>{if(calm)stills()});
 
 /* morning to evening, by how far down the page you are */
-const sky=['day','golden','evening'].map(n=>document.querySelector('.sky .'+n)),veil=document.querySelector('.veil'),top_=document.querySelector('.top');
-const light=()=>{const y=scrollY,h=innerHeight,p=y/Math.max(1,root.scrollHeight-h)*3.15;sky.forEach((e,i)=>e.style.opacity=Math.min(1,Math.max(0,p-i)));veil.style.opacity=Math.min(1,Math.max(0,(y-h*.35)/(h*.6)));top_.classList.toggle('on',y>40)};
-addEventListener('scroll',light,{passive:true});addEventListener('resize',light);light();
+const SKY={dark:['dusk','night','dawn'],light:['morning','day','golden','evening']},sky=[...document.querySelectorAll('.sky img')],veil=document.querySelector('.veil'),top_=document.querySelector('.top'),flip=id('look');
+const light=()=>{const y=scrollY,h=innerHeight,n=SKY[root.dataset.look].length,p=y/Math.max(1,root.scrollHeight-h)*(n-.85);sky.forEach((e,i)=>e.style.opacity=i?Math.min(1,Math.max(0,p-i+1)):1);veil.style.opacity=Math.min(1,Math.max(0,(y-h*.35)/(h*.6)));top_.classList.toggle('on',y>40)};
+const dress=()=>{const k=root.dataset.look;sky.forEach((e,i)=>SKY[k][i]?e.src=`assets/${SKY[k][i]}.webp`:e.removeAttribute('src'));flip.setAttribute('aria-label',k==='dark'?'Switch to light mode':'Switch to dark mode');light()};
+flip.onclick=()=>{root.dataset.look=root.dataset.look==='dark'?'light':'dark';try{localStorage.setItem('dewbar-look',root.dataset.look)}catch{}dress()};dress();
+addEventListener('scroll',light,{passive:true});addEventListener('resize',light);
 
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const code=document.getElementById(b.dataset.copy),old=b.dataset.old||=b.textContent;
   try{await navigator.clipboard.writeText(code.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(code);b.textContent='Selected, now copy'}
