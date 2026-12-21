@@ -247,8 +247,8 @@ class Melt{
   constructor(cv,opt){Object.assign(this,{cv,c:cv.getContext('2d'),hover:null,page:'wifi',alpha:0,age:0,held:0,over:false,seen:false,glow:structuredClone(GLOW.wifi),X:{v:0,s:0,t:0},Dp:{v:0,s:0,t:0}},opt);
     this.btns=[['Previous song',-58,()=>skip(-1)],['Play or pause',-28,()=>song.on=!song.on],['Next song',2,()=>skip(1)]].map(([n,dx,fn])=>{const b=document.createElement('button');b.className='hit';b.setAttribute('aria-label',n);b.onclick=()=>{fn();if(calm)this.draw()};b.onfocus=()=>this.over=true;b.onblur=()=>this.over=false;b.dx=dx;cv.parentElement.append(b);return b});
     new ResizeObserver(()=>this.size()).observe(cv);this.size();
-    new IntersectionObserver(([e])=>this.seen=e.isIntersecting,{threshold:.25}).observe(cv)}
-  size(){const r=this.cv.getBoundingClientRect();this.D=Math.min(devicePixelRatio||1,2.5);this.cv.width=r.width*this.D;this.cv.height=r.height*this.D;this.S=this.scale(r.width);this.W=r.width/this.S;this.H=r.height/this.S;this.onsize?.();if(calm)this.draw()}
+    new IntersectionObserver(([e])=>this.seen=e.isIntersecting,{threshold:this.black?.25:0}).observe(cv)}
+  size(){const r=this.cv.getBoundingClientRect();this.D=Math.min(devicePixelRatio||1,2.5);this.cv.width=r.width*this.D;this.cv.height=r.height*this.D;this.S=this.scale(r.width);this.W=r.width/this.S;this.H=r.height/this.S;this.onsize?.();this.drawn=false;if(calm)this.draw()}
   spring(q,k,z,dt){q.s+=((q.t-q.v)*k-q.s*z)*dt;q.v+=q.s*dt}
   step(dt){
     const h=this.hover;this.held=h&&h===base(this.page)?this.held+dt:0;
