@@ -1253,8 +1253,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
         let p = NSEvent.mouseLocation
         let mode = Mode.allCases.first { mode in
             guard Prefs.isOn(mode), let f = iconFrame(mode) else { return false }
-            // The pointer can sit exactly on the top edge of the screen.
-            return p.x >= f.minX && p.x <= f.maxX && p.y >= f.minY && p.y <= f.maxY + 1
+            // Apple's icons are a little shorter than the bar, so take in the whole height of it.
+            return p.x >= f.minX - 3 && p.x <= f.maxX + 3 && p.y >= f.minY - 5 && p.y <= f.maxY + 8
         }
         // A click opens Apple's own menu, so stay out of its way until the pointer leaves the icon.
         if mode != clicked { clicked = nil }
@@ -1540,8 +1540,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
             settingsWindow = window
         }
         NSApplication.shared.setActivationPolicy(.regular)      // a Dock icon while the window is open
-        settingsWindow?.makeKeyAndOrderFront(nil)
         NSApplication.shared.activate(ignoringOtherApps: true)
+        settingsWindow?.makeKeyAndOrderFront(nil)
+        settingsWindow?.orderFrontRegardless()                  // even if macOS keeps another app in front
+        Log.add("window opened, visible: \(settingsWindow?.isVisible ?? false)")
     }
 
     func windowWillClose(_ notification: Notification) {
